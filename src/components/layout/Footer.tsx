@@ -65,9 +65,12 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-8 pt-8 border-t border-[#2b1f47]/30 text-center">
+        <div className="mt-8 pt-8 border-t border-[#2b1f47]/30 text-center space-y-2">
           <p className="text-xs text-[#c2b8d6]/60" style={{ fontFamily: 'Inter, sans-serif' }}>
             Projeto não oficial. Minecraft é marca da Mojang/Microsoft. As raças vêm do mod Races Reborn.
+          </p>
+          <p className="text-xs text-[#c2b8d6]/50" style={{ fontFamily: 'Inter, sans-serif' }}>
+            Trilha sonora ambiente: <span className="text-[#f2a54a]/80">"Crann Na Beatha"</span> por <span className="text-[#f2a54a]/80">Adrian von Ziegler</span>.
           </p>
         </div>
       </div>

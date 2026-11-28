@@ -7,15 +7,29 @@ export function useAmbientAudio(src: string) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [exists, setExists] = useState(true);
 
+  // Normalize path with BASE_URL for GitHub Pages and relative root support
+  const normalizedSrc = src.startsWith('http')
+    ? src
+    : `${import.meta.env.BASE_URL || ''}${src.replace(/^\.?\//, '')}`;
+
   useEffect(() => {
-    fetch(src, { method: 'HEAD' })
-      .then(res => { if (!res.ok) setExists(false); })
+    fetch(normalizedSrc, { method: 'HEAD' })
+      .then(res => {
+        if (res.ok) {
+          setExists(true);
+        } else {
+          // Fallback check with GET range for static hosts that block HEAD
+          fetch(normalizedSrc, { method: 'GET', headers: { Range: 'bytes=0-0' } })
+            .then(r => setExists(r.ok || r.status === 206))
+            .catch(() => setExists(false));
+        }
+      })
       .catch(() => setExists(false));
-  }, [src]);
+  }, [normalizedSrc]);
 
   useEffect(() => {
     if (!exists) return;
-    const audio = new Audio(src);
+    const audio = new Audio(normalizedSrc);
     audio.loop = true;
     audio.volume = 0.3;
     audioRef.current = audio;
@@ -39,7 +53,7 @@ export function useAmbientAudio(src: string) {
       audio.pause();
       audio.src = '';
     };
-  }, [src, exists]);
+  }, [normalizedSrc, exists]);
 
   const toggle = useCallback(() => {
     const audio = audioRef.current;
