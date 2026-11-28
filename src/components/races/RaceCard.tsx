@@ -74,6 +74,18 @@ export function RaceCard({ race, total }: RaceCardProps) {
           </span>
         </div>
 
+        {/* Optional Race Portrait Thumbnail */}
+        <div className="w-full h-44 mb-3 rounded overflow-hidden bg-[#08060f]/60 border border-[#2b1f47]/40 relative">
+          <img
+            src={`${import.meta.env.BASE_URL}racas/${race.slug}.png`}
+            alt={race.name}
+            className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+            onError={(e) => {
+              (e.target as HTMLElement).parentElement?.classList.add('hidden');
+            }}
+          />
+        </div>
+
         {/* Name & Tagline */}
         <h3
           className="text-2xl font-bold tracking-wide transition-colors mb-1"

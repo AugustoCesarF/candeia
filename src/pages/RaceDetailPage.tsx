@@ -252,9 +252,9 @@ export function RaceDetailPage() {
               {/* Race Illustration / Emblem */}
               <div className="w-full aspect-square bg-[#08060f] rounded-lg border border-[#2b1f47] flex items-center justify-center overflow-hidden mb-4 relative">
                 <img
-                  src={`/racas/${race.slug}.png`}
+                  src={`${import.meta.env.BASE_URL}racas/${race.slug}.png`}
                   alt={race.name}
-                  className="w-full h-full object-contain p-2"
+                  className="w-full h-full object-cover rounded-lg"
                   onError={(e) => {
                     (e.target as HTMLImageElement).style.display = 'none';
                     (e.target as HTMLImageElement).nextElementSibling?.classList.remove('hidden');
