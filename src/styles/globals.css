@@ -34,7 +34,8 @@
    Base Styles
    ============================================================ */
 html {
-  scroll-behavior: smooth;
+  /* Do not use scroll-behavior: smooth here as it conflicts with Lenis and causes severe scroll delay/lag */
+  scroll-behavior: auto;
 }
 
 body {
