@@ -1,0 +1,165 @@
+@import "tailwindcss";
+
+/* ============================================================
+   Tailwind Theme (v4 CSS-first config)
+   ============================================================ */
+@theme {
+  --color-bg-deep: #08060f;
+  --color-bg-base: #0e0a1a;
+  --color-surface: #130e22;
+  --color-border: #2b1f47;
+
+  --color-veil: #8b3df0;
+  --color-veil-glow: #b57bff;
+  --color-veil-deep: #3b1670;
+
+  --color-amber: #f2a54a;
+  --color-ember: #e0602f;
+
+  --color-banner-red: #8c1d2b;
+
+  --color-stone-light: #e9dfd6;
+  --color-stone-dark: #b9a9a0;
+
+  --color-text-primary: #efe6d2;
+  --color-text-secondary: #c2b8d6;
+
+  --font-family-title: 'Cinzel', serif;
+  --font-family-title-decorative: 'Cinzel Decorative', serif;
+  --font-family-body: 'Spectral', serif;
+  --font-family-ui: 'Inter', sans-serif;
+}
+
+/* ============================================================
+   Base Styles
+   ============================================================ */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-bg-deep);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-body);
+  font-size: 18px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-family-title);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ============================================================
+   Scrollbar
+   ============================================================ */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-bg-deep);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-veil-deep);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-veil);
+}
+
+/* ============================================================
+   Film Grain
+   ============================================================ */
+.film-grain::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* ============================================================
+   Vignette
+   ============================================================ */
+.vignette::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(8,6,15,0.7) 100%);
+}
+
+/* ============================================================
+   Pixel-style corners
+   ============================================================ */
+.pixel-corners {
+  clip-path: polygon(
+    0px 4px, 4px 4px, 4px 0px,
+    calc(100% - 4px) 0px, calc(100% - 4px) 4px, 100% 4px,
+    100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%,
+    4px 100%, 4px calc(100% - 4px), 0px calc(100% - 4px)
+  );
+}
+
+/* ============================================================
+   Stone Text Gradient
+   ============================================================ */
+.stone-text {
+  background: linear-gradient(180deg, var(--color-stone-light), var(--color-stone-dark));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+}
+
+/* ============================================================
+   Glow effects
+   ============================================================ */
+.glow-amber {
+  box-shadow: 0 0 20px rgba(242, 165, 74, 0.3), 0 0 40px rgba(242, 165, 74, 0.1);
+}
+.glow-veil {
+  box-shadow: 0 0 20px rgba(139, 61, 240, 0.3), 0 0 40px rgba(139, 61, 240, 0.1);
+}
+
+/* ============================================================
+   Focus ring
+   ============================================================ */
+:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   Reduced motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   Selection
+   ============================================================ */
+::selection {
+  background: var(--color-veil-deep);
+  color: var(--color-text-primary);
+}
+
+/* Heart icon for race stats */
+.heart-icon {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  background: #e0602f;
+  clip-path: path('M6 10.5C6 10.5 1 7.5 1 4.5C1 2.5 2.5 1 4 1C5 1 5.7 1.5 6 2C6.3 1.5 7 1 8 1C9.5 1 11 2.5 11 4.5C11 7.5 6 10.5 6 10.5Z');
+}
