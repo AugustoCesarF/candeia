@@ -26,10 +26,14 @@ export const siteConfig = {
   youtubeUrl: "",
   /** Caminho para o áudio ambiente (relativo à pasta public) */
   ambientAudio: "/audio/ambiente.mp3",
-  /** URL de download do modpack oficial */
-  modpackUrl: "/download/MODPACK_CURSE_otimizado.zip",
-  /** Tamanho formatado do modpack */
-  modpackSize: "4.2 MB",
+  /** URL de download do modpack completo para CurseForge / Prism Launcher */
+  modpackCurseUrl: "https://mega.nz/file/b3RjwYLS#X9bFc3foJLiVQCN787-AyRAfSwMVbQlrpMOFi-pLcLo",
+  /** URL de download apenas da pasta mods para instalação manual */
+  modpackModsUrl: "https://mega.nz/file/e3xmCJSb#pUlgnBG4ivKIkrF54LK0Vl56LbatleVF72V93M9mdLU",
+  /** URL principal de download do modpack oficial */
+  modpackUrl: "https://mega.nz/file/b3RjwYLS#X9bFc3foJLiVQCN787-AyRAfSwMVbQlrpMOFi-pLcLo",
+  /** Rótulo de versão exibido na página de download */
+  modpackVersion: "Novo Modpack Oficial",
   /** Feature flag: mural de mensagens (salvo em localStorage) */
   enableMessageBoard: true,
 } as const;

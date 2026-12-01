@@ -40,47 +40,85 @@ export function DownloadPage() {
             Modpack Oficial de Candeia
           </h1>
           <p className="text-lg text-[#c2b8d6] max-w-2xl mx-auto" style={{ fontFamily: 'Spectral, serif' }}>
-            Baixe o pacote otimizado com todas as raças de Races Reborn, melhorias de desempenho, chat de voz e recursos visuais configurados.
+            Baixe o novo modpack com todas as raças de Races Reborn, otimizações de desempenho, chat de voz e recursos visuais configurados.
           </p>
         </div>
 
-        {/* Main Download Card */}
-        <div className="bg-[#130e22] border border-[#2b1f47] rounded-2xl p-8 sm:p-12 mb-12 shadow-2xl relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-80 h-80 bg-[radial-gradient(ellipse_at_top_right,_rgba(139,61,240,0.15),_transparent_70%)] pointer-events-none" />
+        {/* Two Download Options Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+          {/* Option 1: CurseForge / Prism */}
+          <div className="bg-[#130e22] border border-[#f2a54a]/40 rounded-2xl p-8 shadow-2xl relative overflow-hidden flex flex-col justify-between">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-[radial-gradient(ellipse_at_top_right,_rgba(242,165,74,0.12),_transparent_70%)] pointer-events-none" />
 
-          <div className="flex flex-col md:flex-row items-center justify-between gap-8 relative z-10">
-            <div>
-              <div className="flex items-center gap-3 mb-3">
-                <span className="px-3 py-1 rounded-full text-xs font-mono uppercase tracking-wider bg-[#8b3df0]/20 text-[#b57bff] border border-[#8b3df0]/40">
-                  Versão 1.0.0 Otimizada
+            <div className="relative z-10 mb-8">
+              <div className="flex flex-wrap items-center gap-2 mb-4">
+                <span className="px-3 py-1 rounded-full text-xs font-mono uppercase tracking-wider bg-[#f2a54a]/15 text-[#f2a54a] border border-[#f2a54a]/40">
+                  Recomendado
                 </span>
-                <span className="text-xs text-[#c2b8d6]/60">
-                  Minecraft 1.20.1 · Forge
+                <span className="text-xs text-[#c2b8d6]/70">
+                  CurseForge / Prism Launcher
                 </span>
               </div>
-              <h2 className="text-3xl sm:text-4xl font-bold mb-2 text-[#efe6d2]" style={{ fontFamily: 'Cinzel, serif' }}>
-                MODPACK_CURSE_otimizado.zip
+              <h2 className="text-2xl sm:text-3xl font-bold mb-3 text-[#efe6d2]" style={{ fontFamily: 'Cinzel, serif' }}>
+                Modpack via CurseForge
               </h2>
-              <p className="text-sm text-[#c2b8d6]/80 max-w-xl" style={{ fontFamily: 'Inter, sans-serif' }}>
-                Tamanho aproximado: <strong className="text-[#f2a54a]">{siteConfig.modpackSize}</strong>.
-                Totalmente configurado para performance fluida, sombras e compatibilidade direta com o servidor.
+              <p className="text-sm text-[#c2b8d6]/85 leading-relaxed" style={{ fontFamily: 'Inter, sans-serif' }}>
+                Arquivo configurado para importação direta no aplicativo <strong>CurseForge</strong> ou <strong>Prism Launcher</strong>. Todas as dependências e configurações são instaladas automaticamente.
               </p>
             </div>
 
-            {/* Download CTA Button */}
-            <div className="shrink-0 flex flex-col items-center gap-2">
+            <div className="relative z-10 flex flex-col gap-2">
               <a
-                href={siteConfig.modpackUrl}
-                download="MODPACK_CURSE_otimizado.zip"
-                className="px-8 py-4 bg-gradient-to-r from-[#f2a54a] to-[#e0602f] text-[#08060f] font-bold text-base uppercase tracking-wider rounded-lg shadow-xl shadow-[#f2a54a]/30 hover:scale-105 active:scale-95 transition-all flex items-center gap-3 pixel-corners"
+                href={siteConfig.modpackCurseUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full px-6 py-4 bg-gradient-to-r from-[#f2a54a] to-[#e0602f] text-[#08060f] font-bold text-sm uppercase tracking-wider rounded-lg shadow-xl shadow-[#f2a54a]/25 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3 pixel-corners"
                 style={{ fontFamily: 'Cinzel, serif' }}
               >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                 </svg>
-                <span>Baixar Modpack Agora</span>
+                <span>Baixar Modpack (Curse)</span>
               </a>
-              <span className="text-xs text-[#c2b8d6]/50">Download direto e seguro</span>
+              <span className="text-xs text-center text-[#c2b8d6]/50">Hospedado no Mega.nz · Abre em nova aba</span>
+            </div>
+          </div>
+
+          {/* Option 2: Mods Folder Only */}
+          <div className="bg-[#130e22] border border-[#8b3df0]/40 rounded-2xl p-8 shadow-2xl relative overflow-hidden flex flex-col justify-between">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-[radial-gradient(ellipse_at_top_right,_rgba(139,61,240,0.14),_transparent_70%)] pointer-events-none" />
+
+            <div className="relative z-10 mb-8">
+              <div className="flex flex-wrap items-center gap-2 mb-4">
+                <span className="px-3 py-1 rounded-full text-xs font-mono uppercase tracking-wider bg-[#8b3df0]/20 text-[#b57bff] border border-[#8b3df0]/40">
+                  Instalação Manual
+                </span>
+                <span className="text-xs text-[#c2b8d6]/70">
+                  Outros Launchers
+                </span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-bold mb-3 text-[#efe6d2]" style={{ fontFamily: 'Cinzel, serif' }}>
+                Pasta Mods Apenas
+              </h2>
+              <p className="text-sm text-[#c2b8d6]/85 leading-relaxed" style={{ fontFamily: 'Inter, sans-serif' }}>
+                Contém exclusivamente a pasta <code className="text-[#b57bff]">mods</code> pronta para extrair na sua <code className="text-[#b57bff]">.minecraft</code>. Ideal para quem não utiliza o CurseForge App.
+              </p>
+            </div>
+
+            <div className="relative z-10 flex flex-col gap-2">
+              <a
+                href={siteConfig.modpackModsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full px-6 py-4 bg-[#8b3df0]/20 hover:bg-[#8b3df0]/30 border border-[#8b3df0] text-[#efe6d2] font-bold text-sm uppercase tracking-wider rounded-lg shadow-lg shadow-[#8b3df0]/15 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3 pixel-corners"
+                style={{ fontFamily: 'Cinzel, serif' }}
+              >
+                <svg className="w-5 h-5 shrink-0 text-[#b57bff]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                </svg>
+                <span>Baixar Pasta Mods</span>
+              </a>
+              <span className="text-xs text-center text-[#c2b8d6]/50">Hospedado no Mega.nz · Abre em nova aba</span>
             </div>
           </div>
         </div>
@@ -116,7 +154,7 @@ export function DownloadPage() {
           </h3>
 
           {/* Launcher Tabs */}
-          <div className="flex gap-2 border-b border-[#2b1f47] pb-4 mb-6">
+          <div className="flex flex-wrap gap-2 border-b border-[#2b1f47] pb-4 mb-6">
             <button
               onClick={() => setActiveTab('curseforge')}
               className={`px-4 py-2 rounded-md text-sm font-semibold transition-all ${
@@ -148,37 +186,36 @@ export function DownloadPage() {
               }`}
               style={{ fontFamily: 'Inter, sans-serif' }}
             >
-              Instalação Manual / Outros
+              Pasta Mods (Manual / Outros)
             </button>
           </div>
 
           {/* Tab Contents */}
           {activeTab === 'curseforge' && (
             <ol className="space-y-4 text-sm text-[#efe6d2]/90 list-decimal list-inside leading-relaxed" style={{ fontFamily: 'Inter, sans-serif' }}>
-              <li>Baixe o arquivo <strong>MODPACK_CURSE_otimizado.zip</strong> pelo botão acima.</li>
+              <li>Clique em <strong>"Baixar Modpack (Curse)"</strong> no cartão acima para baixar o pacote pelo Mega.nz.</li>
               <li>Abra o aplicativo oficial do <strong>CurseForge</strong> no seu computador.</li>
-              <li>Na aba Minecraft, clique em <strong>"Criar Perfil Personalizado"</strong> (ou <em>Create Custom Profile</em>).</li>
-              <li>Clique no link <strong>"Importar"</strong> (<em>Import</em>) e selecione o arquivo .zip baixado.</li>
+              <li>Na aba Minecraft, clique em <strong>"Create Custom Profile"</strong> (Criar Perfil Personalizado).</li>
+              <li>Clique na opção <strong>"Import"</strong> (Importar) e selecione o arquivo <code>.zip</code> baixado.</li>
               <li>O CurseForge fará o download e verificação automática de todos os mods e dependências.</li>
-              <li>Ao terminar, clique em <strong>Jogar</strong> e entre com o IP do servidor Candeia!</li>
+              <li>Ao terminar, clique em <strong>Play</strong> e entre no servidor Candeia!</li>
             </ol>
           )}
 
           {activeTab === 'prism' && (
             <ol className="space-y-4 text-sm text-[#efe6d2]/90 list-decimal list-inside leading-relaxed" style={{ fontFamily: 'Inter, sans-serif' }}>
-              <li>Baixe o arquivo <strong>MODPACK_CURSE_otimizado.zip</strong>.</li>
-              <li>Abra o <strong>Prism Launcher</strong> e clique em <strong>"Adicionar Instância"</strong>.</li>
-              <li>Selecione a opção <strong>"Importar arquivo zip"</strong> no menu lateral.</li>
-              <li>Escolha o arquivo .zip baixado e confirme o nome da instância como <em>Candeia RP</em>.</li>
-              <li>Inicie a instância normalmente!</li>
+              <li>Clique em <strong>"Baixar Modpack (Curse)"</strong> no cartão acima.</li>
+              <li>Abra o <strong>Prism Launcher</strong> e clique em <strong>"Add Instance"</strong> (Adicionar Instância).</li>
+              <li>Selecione a opção <strong>"Import"</strong> no menu lateral e escolha o arquivo <code>.zip</code> baixado.</li>
+              <li>Confirme o nome da instância como <em>Candeia RP</em> e inicie o jogo normalmente!</li>
             </ol>
           )}
 
           {activeTab === 'manual' && (
             <ol className="space-y-4 text-sm text-[#efe6d2]/90 list-decimal list-inside leading-relaxed" style={{ fontFamily: 'Inter, sans-serif' }}>
-              <li>Instale o <strong>Minecraft 1.20.1</strong> com <strong>Forge</strong> versão recomendada.</li>
-              <li>Extraia o arquivo .zip em uma pasta temporária.</li>
-              <li>Copie a pasta <code>mods</code> e <code>config</code> para dentro do seu diretório <code>.minecraft</code>.</li>
+              <li>Clique em <strong>"Baixar Pasta Mods"</strong> no cartão ao lado pelo Mega.nz.</li>
+              <li>Instale a versão correspondente do Minecraft com o <strong>Mod Loader</strong> indicado pelo servidor no seu launcher.</li>
+              <li>Extraia o arquivo baixado e copie todos os mods para dentro da pasta <code>mods</code> no seu diretório <code>.minecraft</code> (remova mods antigos antes para evitar conflitos).</li>
               <li>Recomendamos alocar no mínimo <strong>4 GB</strong> de memória RAM para o jogo.</li>
             </ol>
           )}

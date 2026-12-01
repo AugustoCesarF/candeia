@@ -105,7 +105,7 @@ Edite este arquivo para alterar:
 - `serverIp`: se informado, ativa o botão "Entrar no servidor" com cópia de IP via clique e notificação Toast.
 - `discordUrl`, `instagramUrl`, `youtubeUrl`: se vazios, os botões e links de redes sociais são omitidos de forma limpa.
 - `ambientAudio`: caminho para a faixa musical; caso o arquivo não exista, o botão de áudio é ocultado sem quebrar a UI.
-- `modpackUrl` e `modpackSize`: informações do pacote de download na rota `/download`.
+- `modpackCurseUrl`, `modpackModsUrl` e `modpackVersion`: links externos e rótulo exibidos na rota `/download`.
 
 ### 2. Capítulos da Lore (`src/data/lore.ts`)
 Para editar os textos da história cinematográfica ou adicionar novos parágrafos:
