@@ -17,7 +17,10 @@ export const siteConfig = {
   /** Link do banner de temporada (se seasonLabel não estiver vazio) */
   seasonLink: "",
   /** IP do servidor Minecraft. Se vazio, o botão "Entrar no servidor" é ocultado. */
-  serverIp: "",
+  serverIp: "candeiasmp.enxada.io",
+  /** Versão do Minecraft e Mod Loader do servidor */
+  minecraftVersion: "1.21.1",
+  neoforgeVersion: "21.1.265",
   /** URL do Discord. Se vazio, o ícone/botão do Discord é ocultado. */
   discordUrl: "",
   /** URL do Instagram. Se vazio, o ícone/botão do Instagram é ocultado. */
@@ -27,13 +30,13 @@ export const siteConfig = {
   /** Caminho para o áudio ambiente (relativo à pasta public) */
   ambientAudio: "/audio/ambiente.mp3",
   /** URL de download do modpack completo para CurseForge / Prism Launcher */
-  modpackCurseUrl: "https://mega.nz/file/b3RjwYLS#X9bFc3foJLiVQCN787-AyRAfSwMVbQlrpMOFi-pLcLo",
+  modpackCurseUrl: "https://mega.nz/file/T3IigQ6J#vLGCSWIOb8D3nDXi7YZawMZI1yUGR8m7lXmqu_-uydE",
   /** URL de download apenas da pasta mods para instalação manual */
-  modpackModsUrl: "https://mega.nz/file/e3xmCJSb#pUlgnBG4ivKIkrF54LK0Vl56LbatleVF72V93M9mdLU",
+  modpackModsUrl: "https://mega.nz/file/Cn5nHZCL#1OPJNxbGGjzctnHqL4Nc5-GqlVCYBpit64hTdpO4fes",
   /** URL principal de download do modpack oficial */
-  modpackUrl: "https://mega.nz/file/b3RjwYLS#X9bFc3foJLiVQCN787-AyRAfSwMVbQlrpMOFi-pLcLo",
+  modpackUrl: "https://mega.nz/file/T3IigQ6J#vLGCSWIOb8D3nDXi7YZawMZI1yUGR8m7lXmqu_-uydE",
   /** Rótulo de versão exibido na página de download */
-  modpackVersion: "Novo Modpack Oficial",
+  modpackVersion: "Minecraft 1.21.1 · NeoForge 21.1.265",
   /** Feature flag: mural de mensagens (salvo em localStorage) */
   enableMessageBoard: true,
 } as const;

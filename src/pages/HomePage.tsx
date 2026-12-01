@@ -241,10 +241,13 @@ export function HomePage() {
             {siteConfig.serverIp && (
               <button
                 onClick={copyIp}
-                className="px-6 py-3.5 bg-[#130e22]/90 border border-[#f2a54a]/40 text-[#f2a54a] hover:bg-[#f2a54a]/10 font-bold tracking-wider text-sm uppercase rounded-md transition-all"
+                className="px-6 py-3.5 bg-[#130e22]/90 border border-[#f2a54a]/60 text-[#f2a54a] hover:bg-[#f2a54a]/15 font-bold tracking-wider text-sm rounded-md transition-all flex items-center gap-2 shadow-lg shadow-[#f2a54a]/10"
                 style={{ fontFamily: 'Cinzel, serif' }}
+                title="Clique para copiar o IP oficial"
               >
-                Copiar IP do Servidor
+                <span className="uppercase">IP:</span>
+                <span className="font-mono text-[#efe6d2] tracking-normal">{siteConfig.serverIp}</span>
+                <span className="text-xs opacity-75">📋</span>
               </button>
             )}
           </motion.div>

@@ -39,10 +39,42 @@ export function DownloadPage() {
           <h1 className="text-4xl sm:text-5xl lg:text-6xl stone-text font-bold mb-4" style={{ fontFamily: 'Cinzel Decorative, serif' }}>
             Modpack Oficial de Candeia
           </h1>
-          <p className="text-lg text-[#c2b8d6] max-w-2xl mx-auto" style={{ fontFamily: 'Spectral, serif' }}>
+          <p className="text-lg text-[#c2b8d6] max-w-2xl mx-auto mb-6" style={{ fontFamily: 'Spectral, serif' }}>
             Baixe o novo modpack com todas as raças de Races Reborn, otimizações de desempenho, chat de voz e recursos visuais configurados.
           </p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <span className="px-4 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider bg-[#130e22] text-[#efe6d2] border border-[#2b1f47]">
+              Minecraft: <strong className="text-[#f2a54a]">{siteConfig.minecraftVersion}</strong>
+            </span>
+            <span className="px-4 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider bg-[#130e22] text-[#efe6d2] border border-[#2b1f47]">
+              NeoForge: <strong className="text-[#b57bff]">{siteConfig.neoforgeVersion}</strong>
+            </span>
+          </div>
         </div>
+
+        {/* Server IP Callout (Top for quick access) */}
+        {siteConfig.serverIp && (
+          <div className="p-6 mb-10 bg-gradient-to-r from-[#130e22] via-[#1a0e2e] to-[#130e22] border border-[#f2a54a]/40 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left shadow-xl">
+            <div>
+              <span className="text-xs uppercase tracking-wider text-[#f2a54a] font-semibold block mb-1">IP Oficial do Servidor</span>
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
+                <code className="text-xl sm:text-2xl font-mono font-bold text-[#efe6d2] bg-[#08060f] px-3 py-1 rounded border border-[#2b1f47]">
+                  {siteConfig.serverIp}
+                </code>
+                <span className="text-xs text-[#c2b8d6]/70">
+                  Mine {siteConfig.minecraftVersion} · NeoForge {siteConfig.neoforgeVersion}
+                </span>
+              </div>
+            </div>
+            <button
+              onClick={copyIp}
+              className="shrink-0 px-6 py-3 bg-gradient-to-r from-[#f2a54a] to-[#e0602f] text-[#08060f] font-bold text-xs uppercase tracking-wider rounded-lg shadow-lg hover:scale-105 active:scale-95 transition-all"
+              style={{ fontFamily: 'Cinzel, serif' }}
+            >
+              Copiar IP para o Mine
+            </button>
+          </div>
+        )}
 
         {/* Two Download Options Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
@@ -197,8 +229,8 @@ export function DownloadPage() {
               <li>Abra o aplicativo oficial do <strong>CurseForge</strong> no seu computador.</li>
               <li>Na aba Minecraft, clique em <strong>"Create Custom Profile"</strong> (Criar Perfil Personalizado).</li>
               <li>Clique na opção <strong>"Import"</strong> (Importar) e selecione o arquivo <code>.zip</code> baixado.</li>
-              <li>O CurseForge fará o download e verificação automática de todos os mods e dependências.</li>
-              <li>Ao terminar, clique em <strong>Play</strong> e entre no servidor Candeia!</li>
+              <li>O CurseForge fará o download e verificação automática de todos os mods e dependências (<strong>Minecraft {siteConfig.minecraftVersion}</strong> com <strong>NeoForge {siteConfig.neoforgeVersion}</strong>).</li>
+              <li>Ao terminar, clique em <strong>Play</strong> e entre pelo IP <code className="text-[#f2a54a]">{siteConfig.serverIp}</code>!</li>
             </ol>
           )}
 
@@ -207,37 +239,19 @@ export function DownloadPage() {
               <li>Clique em <strong>"Baixar Modpack (Curse)"</strong> no cartão acima.</li>
               <li>Abra o <strong>Prism Launcher</strong> e clique em <strong>"Add Instance"</strong> (Adicionar Instância).</li>
               <li>Selecione a opção <strong>"Import"</strong> no menu lateral e escolha o arquivo <code>.zip</code> baixado.</li>
-              <li>Confirme o nome da instância como <em>Candeia RP</em> e inicie o jogo normalmente!</li>
+              <li>Confirme o nome da instância como <em>Candeia RP</em> e entre pelo IP <code className="text-[#f2a54a]">{siteConfig.serverIp}</code>!</li>
             </ol>
           )}
 
           {activeTab === 'manual' && (
             <ol className="space-y-4 text-sm text-[#efe6d2]/90 list-decimal list-inside leading-relaxed" style={{ fontFamily: 'Inter, sans-serif' }}>
               <li>Clique em <strong>"Baixar Pasta Mods"</strong> no cartão ao lado pelo Mega.nz.</li>
-              <li>Instale a versão correspondente do Minecraft com o <strong>Mod Loader</strong> indicado pelo servidor no seu launcher.</li>
+              <li>Instale o <strong>Minecraft {siteConfig.minecraftVersion}</strong> com o <strong>NeoForge {siteConfig.neoforgeVersion}</strong> no seu launcher.</li>
               <li>Extraia o arquivo baixado e copie todos os mods para dentro da pasta <code>mods</code> no seu diretório <code>.minecraft</code> (remova mods antigos antes para evitar conflitos).</li>
-              <li>Recomendamos alocar no mínimo <strong>4 GB</strong> de memória RAM para o jogo.</li>
+              <li>Recomendamos alocar no mínimo <strong>4 GB</strong> de memória RAM para o jogo e conectar no IP <code className="text-[#f2a54a]">{siteConfig.serverIp}</code>.</li>
             </ol>
           )}
         </div>
-
-        {/* Server IP Callout */}
-        {siteConfig.serverIp && (
-          <div className="p-6 bg-gradient-to-r from-[#130e22] via-[#1a0e2e] to-[#130e22] border border-[#f2a54a]/30 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-            <div>
-              <span className="text-xs uppercase tracking-wider text-[#f2a54a] font-semibold">Servidor Aberto</span>
-              <h3 className="text-xl font-bold stone-text">Pronto para entrar?</h3>
-              <p className="text-sm text-[#c2b8d6]/70">IP: <span className="font-mono text-[#efe6d2]">{siteConfig.serverIp}</span></p>
-            </div>
-            <button
-              onClick={copyIp}
-              className="px-6 py-2.5 bg-[#f2a54a] text-[#08060f] font-bold text-xs uppercase tracking-wider rounded shadow hover:bg-[#e0602f] transition-colors"
-              style={{ fontFamily: 'Cinzel, serif' }}
-            >
-              Copiar IP
-            </button>
-          </div>
-        )}
 
         <Toast message={toastMsg} visible={toastVisible} onClose={() => setToastVisible(false)} />
       </div>
