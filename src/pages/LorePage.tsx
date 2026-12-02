@@ -78,7 +78,7 @@ export function LorePage() {
             {loreChapters.map(chapter => (
               <section key={chapter.id} id={chapter.id} className="mb-16 scroll-mt-24">
                 <p className="text-xs uppercase tracking-[0.3em] text-[#8b3df0] mb-2" style={{ fontFamily: 'Inter, sans-serif' }}>
-                  {chapter.number === 1 ? 'Prólogo' : `Capítulo ${chapter.number}`}
+                  Capítulo {chapter.roman}
                 </p>
                 <h2 className="text-3xl mb-6 stone-text" style={{ fontFamily: 'Cinzel Decorative, serif' }}>
                   {chapter.title}

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { races } from '../data/racas';
+import { getLeaderByRaceSlug } from '../data/lideres';
 import { Breadcrumb } from '../components/ui/Breadcrumb';
 
 const pageVariants = {
@@ -13,11 +14,12 @@ const pageVariants = {
 export function RaceDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const race = races.find(r => r.slug === slug);
+  const leader = race ? getLeaderByRaceSlug(race.slug) : undefined;
   const [activeSection, setActiveSection] = useState('visao-geral');
 
   useEffect(() => {
     const handleScroll = () => {
-      const sections = ['visao-geral', 'forcas', 'fraquezas', 'veja-tambem'];
+      const sections = ['visao-geral', 'forcas', 'fraquezas', 'lider-linhagem', 'veja-tambem'];
       const scrollPos = window.scrollY + 200;
 
       for (const id of sections) {
@@ -93,6 +95,14 @@ export function RaceDetailPage() {
                 }`}
               >
                 Fraquezas
+              </a>
+              <a
+                href="#lider-linhagem"
+                className={`block py-1.5 px-2 rounded transition-colors ${
+                  activeSection === 'lider-linhagem' ? 'text-[#c8a45d] bg-[#c8a45d]/10 font-bold' : 'text-[#c2b8d6]/70 hover:text-[#efe6d2]'
+                }`}
+              >
+                Líder e Linhagem
               </a>
               {related.length > 0 && (
                 <a
@@ -183,6 +193,55 @@ export function RaceDetailPage() {
                     </li>
                   ))}
                 </ul>
+              </section>
+            )}
+
+            {/* Líder da Linhagem, Passado e Particularidades */}
+            {leader && (
+              <section id="lider-linhagem" className="scroll-mt-32 mb-10 pb-8 border-b border-[#2b1f47]/50">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <h2 className="text-2xl font-bold text-[#c8a45d]" style={{ fontFamily: 'Cinzel, serif' }}>
+                    Líder da Raça &amp; Passado
+                  </h2>
+                  <Link
+                    to="/lideres"
+                    className="text-xs text-[#b57bff] hover:text-[#efe6d2] underline"
+                    style={{ fontFamily: 'Inter, sans-serif' }}
+                  >
+                    Ver todos os líderes ↗
+                  </Link>
+                </div>
+
+                <div className="p-5 rounded-xl bg-[#130e22] border border-[#2b1f47] space-y-4">
+                  <div>
+                    <span className="text-[11px] uppercase tracking-widest text-[#c2b8d6]/60 block">Líder Atual</span>
+                    <p className="text-lg font-bold text-[#efe6d2]" style={{ fontFamily: 'Cinzel, serif' }}>
+                      {leader.leaderName ?? 'Identidade sob Sigilo Administrativo'}
+                    </p>
+                  </div>
+
+                  <div>
+                    <span className="text-[11px] uppercase tracking-widest text-[#c2b8d6]/60 block mb-1">História Conhecida</span>
+                    <p className="text-sm text-[#c2b8d6]/85 leading-relaxed" style={{ fontFamily: 'Spectral, serif' }}>
+                      {leader.knownHistory}
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#2b1f47]/50 text-xs" style={{ fontFamily: 'Inter, sans-serif' }}>
+                    <div>
+                      <span className="text-[#8be3a8] uppercase tracking-wider font-semibold block mb-1">Lembranças Preservadas</span>
+                      <ul className="list-disc list-inside space-y-1 text-[#c2b8d6]/80">
+                        {leader.preservedMemories.map((m, i) => <li key={i}>{m}</li>)}
+                      </ul>
+                    </div>
+                    <div>
+                      <span className="text-[#ff8fa0] uppercase tracking-wider font-semibold block mb-1">Registros Fragmentados</span>
+                      <ul className="list-disc list-inside space-y-1 text-[#c2b8d6]/70 italic">
+                        {leader.unknownInfo.map((u, i) => <li key={i}>{u}</li>)}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
               </section>
             )}
 

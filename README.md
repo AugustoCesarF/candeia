@@ -98,7 +98,15 @@ candeia/
 
 Todo o conteúdo dinâmico e textual do site foi desacoplado da camada de apresentação em arquivos TypeScript estritamente tipados:
 
-### 1. Configurações Globais (`src/config/site.ts`)
+### 1. Controle do Portão da Verdade (`src/config/portal.ts`)
+O site inicia obrigatoriamente **selado (`LOCKED`)**:
+```ts
+export const PORTAL_UNLOCKED = false;
+```
+- **Estado `LOCKED` (`false`):** Exibe apenas **O Portão da Verdade** na página inicial (`/`) e permite acesso exclusivo a `/download`. Todas as outras rotas (lore, trailer, raças, líderes, mandamentos, mistérios) são bloqueadas diretamente no roteador.
+- **Para liberar manualmente (`UNLOCKED`):** Altere `PORTAL_UNLOCKED = true` em `src/config/portal.ts`, execute `npm run build` e publique o commit. Não há desbloqueio automático por data, horário ou ações de usuários.
+
+### 2. Configurações Globais (`src/config/site.ts`)
 Edite este arquivo para alterar:
 - `siteName`, `tagline`, `subtitle`.
 - `seasonLabel`: se preenchido (ex: `"Temporada 1 · 2026"`), exibe automaticamente o banner fino no topo com chama animada; se vazio (`""`), oculta o banner.

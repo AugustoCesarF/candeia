@@ -29,6 +29,14 @@ export const siteConfig = {
   youtubeUrl: "",
   /** Caminho para o áudio ambiente (relativo à pasta public) */
   ambientAudio: "/audio/ambiente.mp3",
+  /** Arquivos visuais do Portão da Verdade (relativos à pasta public) */
+  gateClosedImage: "/gate/portao-fechado.jpg",
+  gateOpeningImage: "/gate/portao-abrindo.png",
+  /** Vídeo e poster do Trailer Oficial (aprox. 33s, proporção 16:9) */
+  trailerVideoUrl: "/video/candeia-trailer.mp4",
+  trailerPosterUrl: "/brand/candeia-key-art.png",
+  trailerTitle: "CANDEIA SMP — Trailer Oficial",
+  trailerDurationLabel: "0:33",
   /** URL de download do modpack completo para CurseForge / Prism Launcher */
   modpackCurseUrl: "https://mega.nz/file/enB11KRZ#wMr2iru9ZBQe7_83BpqoTkcSYGEgx5D1rrVZtH_dqQ4",
   /** URL de download apenas da pasta mods para instalação manual */

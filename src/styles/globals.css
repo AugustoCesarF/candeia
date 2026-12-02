@@ -164,3 +164,117 @@ h1, h2, h3, h4, h5, h6 {
   background: #e0602f;
   clip-path: path('M6 10.5C6 10.5 1 7.5 1 4.5C1 2.5 2.5 1 4 1C5 1 5.7 1.5 6 2C6.3 1.5 7 1 8 1C9.5 1 11 2.5 11 4.5C11 7.5 6 10.5 6 10.5Z');
 }
+
+/* ============================================================
+   Gate of Truth, Glitch-Blood & Chaos Void Animations
+   ============================================================ */
+@keyframes kenBurns {
+  0% { transform: scale(1.03); }
+  100% { transform: scale(1.1); }
+}
+
+@keyframes veilVibrate {
+  0%, 100% { transform: translateX(-50%) scaleX(1); opacity: 0.7; }
+  50% { transform: translateX(-50%) scaleX(1.8); opacity: 1; }
+}
+
+@keyframes fogDriftSlow {
+  0% { transform: translate3d(-4%, 0, 0) scale(1); opacity: 0.35; }
+  50% { transform: translate3d(4%, -2%, 0) scale(1.06); opacity: 0.55; }
+  100% { transform: translate3d(-4%, 0, 0) scale(1); opacity: 0.35; }
+}
+
+@keyframes chainTremble {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  20% { transform: translate3d(-3px, 1px, 0) rotate(-0.6deg); }
+  40% { transform: translate3d(3px, -2px, 0) rotate(0.6deg); }
+  60% { transform: translate3d(-2px, 2px, 0) rotate(-0.4deg); }
+  80% { transform: translate3d(2px, -1px, 0) rotate(0.4deg); }
+}
+
+@keyframes bloodGlitch {
+  0%, 84%, 100% {
+    transform: translate3d(0, 0, 0) skewX(0deg);
+    text-shadow: 0 0 12px rgba(185, 28, 28, 0.85), 0 4px 18px rgba(127, 29, 29, 0.9);
+  }
+  86% {
+    transform: translate3d(-2px, 0, 0) skewX(-5deg);
+    text-shadow: -3px 0 #dc2626, 3px 0 #7e22ce, 0 0 16px rgba(220, 38, 38, 0.95);
+  }
+  88% {
+    transform: translate3d(2px, 1px, 0) skewX(4deg);
+    text-shadow: 3px 0 #ef4444, -2px 0 #3b0764, 0 5px 12px rgba(153, 27, 27, 0.95);
+  }
+  91% {
+    transform: translate3d(-1px, -1px, 0) skewX(0deg);
+    text-shadow: -2px 0 #b91c1c, 2px 0 #f2a54a;
+  }
+}
+
+@keyframes bloodDrip {
+  0%, 100% { transform: scaleY(0.85); opacity: 0.75; }
+  50% { transform: scaleY(1.25); opacity: 1; }
+}
+
+@keyframes chaosConsume {
+  0% {
+    opacity: 1;
+    filter: contrast(1) brightness(1);
+    transform: scale(1) skewX(0deg);
+  }
+  18% {
+    opacity: 1;
+    filter: contrast(1.8) saturate(2) hue-rotate(-15deg);
+    transform: scale(1.03) skewX(-3deg) translateX(-4px);
+  }
+  36% {
+    opacity: 0.92;
+    filter: contrast(2.4) brightness(0.75) invert(0.15);
+    transform: scale(0.98) skewX(5deg) translateX(6px);
+  }
+  58% {
+    opacity: 0.55;
+    filter: contrast(3) brightness(0.35) blur(4px);
+    transform: scale(1.08) skewX(-8deg);
+  }
+  80% {
+    opacity: 0.12;
+    filter: brightness(0.08) blur(12px);
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    filter: brightness(0) blur(20px);
+    transform: scale(0.85);
+  }
+}
+
+.glitch-blood-text {
+  position: relative;
+  color: #dc2626;
+  animation: bloodGlitch 3.2s infinite;
+  text-shadow: 0 0 12px rgba(185, 28, 28, 0.85), 0 4px 18px rgba(127, 29, 29, 0.9);
+}
+
+.glitch-blood-text::after {
+  content: '';
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  bottom: -6px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #991b1b, #ef4444, #991b1b, transparent);
+  box-shadow: 0 4px 10px rgba(220, 38, 38, 0.8);
+  animation: bloodDrip 2.8s ease-in-out infinite;
+}
+
+.chaos-consuming {
+  animation: chaosConsume 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+body.candeia-void-active nav,
+body.candeia-void-active footer {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.7s ease !important;
+}

@@ -1,6 +1,8 @@
 // ============================================================
-// Menu de navegação — adicione novas páginas aqui
+// Menu de navegação — controlado pelo estado do Portão da Verdade
 // ============================================================
+
+import { PORTAL_UNLOCKED } from '../config/portal';
 
 export interface MenuItem {
   label: string;
@@ -8,10 +10,25 @@ export interface MenuItem {
   external?: boolean;
 }
 
-export const menuItems: MenuItem[] = [
-  { label: 'Início', path: '/' },
-  { label: 'Lore', path: '/lore' },
-  { label: 'Enciclopédia', path: '/enciclopedia' },
-  { label: 'Raças', path: '/racas' },
+/** Enquanto LOCKED: exibe SOMENTE Download */
+export const lockedMenuItems: MenuItem[] = [
   { label: 'Download', path: '/download' },
 ];
+
+/** Quando UNLOCKED: navegação completa do universo Candeia */
+export const unlockedMenuItems: MenuItem[] = [
+  { label: 'Início', path: '/' },
+  { label: 'Trailer', path: '/trailer' },
+  { label: 'A História', path: '/lore' },
+  { label: 'O Mundo', path: '/mundo' },
+  { label: 'Raças', path: '/racas' },
+  { label: 'Os Dez Mandamentos', path: '/mandamentos' },
+  { label: 'A Verdade', path: '/a-verdade' },
+  { label: 'Mistérios', path: '/misterios' },
+  { label: 'Download', path: '/download' },
+  { label: 'Regras', path: '/regras' },
+];
+
+export const menuItems: MenuItem[] = PORTAL_UNLOCKED
+  ? unlockedMenuItems
+  : lockedMenuItems;

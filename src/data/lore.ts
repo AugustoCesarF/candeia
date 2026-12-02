@@ -1,17 +1,17 @@
 // ============================================================
-// Dados da Lore — O mundo que sussurra
-// Para adicionar um novo capítulo, adicione um objeto ao array.
+// Dados da Lore Oficial — Candeia SMP
 // ============================================================
 
 export interface LoreChapter {
   id: string;
   number: number;
+  roman: string;
   title: string;
-  /** Rótulo curto para a barra de progresso */
+  /** Rótulo curto para navegação lateral */
   label: string;
   paragraphs: string[];
-  /** Estilo visual do capítulo (usado para backgrounds e efeitos) */
-  mood: 'warm' | 'veil' | 'collapse' | 'candle';
+  /** Estilo visual do capítulo (usado para atmosfera e transições) */
+  mood: 'silence' | 'crowns' | 'commandments' | 'sealing' | 'flame' | 'veil' | 'world';
 }
 
 export const loreTitle = "O mundo que sussurra";
@@ -19,77 +19,122 @@ export const loreEpigraph = "Nem tudo aquilo que vive pode ser visto. Nem tudo a
 
 export const loreChapters: LoreChapter[] = [
   {
-    id: 'prologo',
+    id: 'antes-do-silencio',
     number: 1,
-    title: 'Antes do desconhecido',
-    label: 'Prólogo',
-    mood: 'warm',
+    roman: 'I',
+    title: 'Antes do Silêncio',
+    label: 'Antes do Silêncio',
+    mood: 'silence',
     paragraphs: [
-      "Durante muito tempo, o mundo conheceu apenas a humanidade.",
-      "As civilizações cresceram, reinos foram estabelecidos e diferentes povos construíram suas próprias culturas. Castelos, fortalezas e vilarejos dividiam espaço com grandes cidades, fábricas, máquinas e tecnologias que transformavam lentamente a sociedade.",
-      "Era um mundo de contrastes. Enquanto alguns ainda viviam sob tradições antigas, outros buscavam progresso por meio da ciência, da engenharia e do conhecimento.",
-      "A magia era conhecida principalmente através de antigas práticas e tradições, mas nem tudo aquilo que recebia esse nome era compreendido.",
-      "Existiam histórias sobre criaturas que caminhavam entre os homens, povos que desapareceram e acontecimentos que desafiavam qualquer explicação racional.",
-      "Vampiros, lobisomens, anjos, demônios, anões e outros seres apareciam em lendas, registros antigos e relatos considerados fantasiosos.",
-      "Poucos acreditavam que essas histórias possuíam alguma origem verdadeira.",
-      "As gerações cresceram sem conhecer esses povos. A humanidade permaneceu como a única raça presente no mundo conhecido, enquanto aquilo que existia antes foi esquecido.",
-      "Mas algumas coisas não desaparecem simplesmente porque deixaram de ser lembradas.",
+      "Muito antes dos reinos conhecidos, o mundo era habitado por inúmeras raças.",
+      "Humanos, anjos, demônios, feéricos, gigantes, anões, vampiros, licantropos e outros povos coexistiam.",
+      "Cada raça possuía sua própria cultura, poderes, tradições e territórios.",
+      "A convivência nem sempre foi pacífica.",
+      "O poder despertou ambições, disputas e conflitos que ultrapassaram as fronteiras dos reinos.",
     ],
   },
   {
-    id: 'veu',
+    id: 'guerra-das-coroas',
     number: 2,
-    title: 'O Véu',
-    label: 'O Véu',
+    roman: 'II',
+    title: 'A Guerra das Coroas',
+    label: 'Guerra das Coroas',
+    mood: 'crowns',
+    paragraphs: [
+      "Duas grandes forças se consolidaram ao longo das eras.",
+      "A Hoste Celeste, formada por seres angelicais que defendiam a preservação da ordem.",
+      "A Corte Abissal, formada por demônios que defendiam a autonomia de seus domínios e o poder de suas linhagens.",
+      "Nenhum dos dois lados representava necessariamente o bem ou o mal.",
+      "Com o tempo, a rivalidade se transformou em uma guerra que envolveu todas as raças.",
+      "O conflito ficou conhecido como Guerra das Coroas.",
+      "Reinos foram destruídos, civilizações desapareceram e antigas linhagens quase foram extintas.",
+    ],
+  },
+  {
+    id: 'dez-mandamentos',
+    number: 3,
+    roman: 'III',
+    title: 'Os Dez Mandamentos',
+    label: 'Dez Mandamentos',
+    mood: 'commandments',
+    paragraphs: [
+      "Durante a ascensão da Corte Abissal, dez dos mais poderosos demônios receberam leis sobrenaturais capazes de alterar a realidade.",
+      "Eles ficaram conhecidos como Os Dez Mandamentos.",
+      "Cada um carregava uma lei e uma consequência.",
+      "Seus poderes ultrapassavam a força física e podiam interferir na alma, na mente, na memória e na própria existência.",
+      "Eles foram peças fundamentais durante a Guerra das Coroas.",
+      "Suas histórias, identidades e poderes permaneceram envolvidos em mistério após o grande selamento.",
+    ],
+  },
+  {
+    id: 'grande-selamento',
+    number: 4,
+    roman: 'IV',
+    title: 'O Grande Selamento',
+    label: 'Grande Selamento',
+    mood: 'sealing',
+    paragraphs: [
+      "A guerra enfraqueceu os limites da realidade.",
+      "Diante da possibilidade de destruição completa, representantes das grandes raças estabeleceram o Pacto do Último Véu.",
+      "Todas as raças seriam submetidas ao selamento.",
+      "Anjos, demônios, humanos, vampiros, licantropos, anões, gigantes, feéricos e os demais povos seriam separados de suas antigas existências.",
+      "Seus poderes seriam adormecidos.",
+      "Suas histórias seriam apagadas.",
+      "Suas lembranças seriam fragmentadas.",
+      "Os Dez Mandamentos também foram submetidos ao selamento.",
+      "O ritual utilizou a Primeira Chama como âncora.",
+    ],
+  },
+  {
+    id: 'primeira-chama',
+    number: 5,
+    roman: 'V',
+    title: 'A Primeira Chama',
+    label: 'Primeira Chama',
+    mood: 'flame',
+    paragraphs: [
+      "Depois do selamento, restaram apenas vestígios da antiga civilização.",
+      "No Planalto de Cobre, uma cidade permaneceu iluminada.",
+      "Candeia.",
+      "Construída sobre um antigo Poço de Fogo, a cidade preservava uma chama que parecia não consumir nenhum combustível conhecido.",
+      "Dizia-se que aquela chama se alimentava de lembranças.",
+      "A cidade tornou-se um dos últimos pontos de referência daquele continente.",
+    ],
+  },
+  {
+    id: 'rompimento-do-veu',
+    number: 6,
+    roman: 'VI',
+    title: 'O Rompimento do Véu',
+    label: 'Rompimento do Véu',
     mood: 'veil',
     paragraphs: [
-      "Entre a realidade conhecida e aquilo que não deveria existir, há uma separação invisível.",
-      "Uma barreira que mantém o mundo em sua ordem natural e impede que coisas desconhecidas interfiram na existência humana.",
-      "Durante séculos, essa separação permaneceu intacta.",
-      "Os acontecimentos inexplicáveis eram raros, tratados como coincidências, superstições ou histórias inventadas.",
-      "Entretanto, o desconhecido nunca esteve completamente ausente.",
-      "Havia algo além daquilo que os olhos podiam alcançar.",
-      "E, sem que a humanidade percebesse, essa separação estava prestes a desaparecer.",
+      "Com o passar das eras, os selos começaram a enfraquecer.",
+      "As fronteiras entre os domínios se tornaram instáveis.",
+      "A realidade começou a se romper.",
+      "Pessoas de diferentes origens foram conduzidas até Candeia.",
+      "Algumas despertaram próximas à cidade. Outras apareceram em territórios distantes.",
+      "Todos compartilhavam algo em comum:",
+      "Haviam perdido partes de suas memórias.",
+      "Muitos não sabiam sua origem, sua história ou sequer reconheciam completamente a própria raça.",
+      "E assim começou uma nova era.",
     ],
   },
   {
-    id: 'colapso',
-    number: 3,
-    title: 'O Colapso',
-    label: 'O Colapso',
-    mood: 'collapse',
+    id: 'mundo-presente',
+    number: 7,
+    roman: 'VII',
+    title: 'O Mundo Presente',
+    label: 'O Mundo Presente',
+    mood: 'world',
     paragraphs: [
-      "Em um determinado momento, o impossível aconteceu.",
-      "O véu foi rompido.",
-      "A realidade começou a apresentar falhas. O mundo conhecido deixou de obedecer às próprias regras. Lugares, acontecimentos e lembranças foram atingidos por algo que ninguém conseguia compreender.",
-      "O que aconteceu naquele momento permanece desconhecido.",
-      "Não houve tempo para encontrar respostas.",
-      "Tudo aquilo que a humanidade conhecia começou a desaparecer.",
-      "E então, tudo mudou.",
-    ],
-  },
-  {
-    id: 'candeia',
-    number: 4,
-    title: 'Candeia',
-    label: 'Candeia',
-    mood: 'candle',
-    paragraphs: [
-      "Não havia cidades conhecidas, governos estabelecidos ou uma sociedade pronta para recebê-los.",
-      "Apenas indivíduos tentando compreender onde estavam e como haviam chegado até ali.",
-      "As lembranças eram incompletas. Muitos não conseguiam recordar detalhes de suas vidas anteriores. Outros carregavam recordações desconexas, sensações familiares e perguntas que não conseguiam responder.",
-      "Com o passar do tempo, algumas pessoas começaram a perceber que nem todos eram exatamente aquilo que acreditavam ser.",
-      "Histórias consideradas impossíveis pareciam ganhar um novo significado.",
-      "Agora, diante de um território desconhecido, resta aos recém-chegados estabelecer suas próprias comunidades, construir suas casas, formar relações e encontrar maneiras de sobreviver.",
-      "Talvez seja possível reconstruir aquilo que foi perdido.",
-      "Talvez seja possível descobrir quem realmente são.",
-      "Mas algumas perguntas continuam sem resposta.",
-      "O que aconteceu com o mundo antigo?",
-      "Por que foram trazidos até Candeia?",
-      "E o que existe além daquilo que conseguiram enxergar?",
-      "Por enquanto, não existem respostas.",
-      "Existe apenas um novo mundo.",
-      "E a oportunidade de começar novamente.",
+      "Candeia é um continente aberto.",
+      "Um território de reinos, vilas, castelos, florestas, montanhas, ruínas e civilizações.",
+      "Os jogadores poderão construir suas próprias histórias, fundar reinos, explorar o continente, desenvolver profissões, estabelecer alianças e descobrir antigas verdades.",
+      "A magia existe.",
+      "As criaturas existem.",
+      "Os mistérios existem.",
+      "Mas nem todos sabem o que realmente aconteceu antes de chegarem.",
     ],
   },
 ];

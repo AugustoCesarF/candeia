@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { races } from '../../data/racas';
 import { loreChapters } from '../../data/lore';
+import { PORTAL_UNLOCKED } from '../../config/portal';
 
 interface SearchResult {
   type: 'raça' | 'lore';
@@ -19,6 +20,7 @@ export function SearchPanel() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (!PORTAL_UNLOCKED) return;
     const handler = () => {
       setOpen(prev => {
         const next = !prev;
@@ -68,6 +70,8 @@ export function SearchPanel() {
       setOpen(false);
     }
   };
+
+  if (!PORTAL_UNLOCKED) return null;
 
   return (
     <AnimatePresence>

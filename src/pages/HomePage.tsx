@@ -3,10 +3,12 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { PORTAL_STATE } from '../config/portal';
 import { siteConfig } from '../config/site';
 import { loreChapters, loreEpigraph } from '../data/lore';
 import { encyclopediaCategories } from '../data/enciclopedia';
 import { CategoryCard } from '../components/encyclopedia/CategoryCard';
+import { GateOfTruth } from '../components/gate/GateOfTruth';
 import { useAmbientAudio } from '../hooks/useAmbientAudio';
 import { Toast } from '../components/ui/Toast';
 import { useReducedMotion } from '../hooks/useReducedMotion';
@@ -21,8 +23,29 @@ interface MessageItem {
 }
 
 const STORAGE_MESSAGES_KEY = 'candeia_community_messages';
+const SESSION_TRUTH_KEY = 'candeia_truth_accepted';
+
+const chapterMoodStyles: Record<string, string> = {
+  silence: 'bg-gradient-to-b from-[#08060f] via-[#120e1a] to-[#0e0a1a]',
+  crowns: 'bg-gradient-to-b from-[#0e0a1a] via-[#1a0c18] to-[#0e0a1a]',
+  commandments: 'bg-gradient-to-b from-[#0e0a1a] via-[#1b0812] to-[#0c0612]',
+  sealing: 'bg-gradient-to-b from-[#0c0612] via-[#130924] to-[#08060f]',
+  flame: 'bg-gradient-to-b from-[#08060f] via-[#19100a] to-[#08060f]',
+  veil: 'bg-gradient-to-b from-[#08060f] via-[#1a052d] to-[#050308]',
+  world: 'bg-gradient-to-b from-[#050308] via-[#0c0817] to-[#08060f]',
+};
 
 export function HomePage() {
+  const isLocked = PORTAL_STATE === 'LOCKED';
+  const [truthAccepted, setTruthAccepted] = useState<boolean>(() => {
+    if (isLocked) return false;
+    try {
+      return sessionStorage.getItem(SESSION_TRUTH_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+
   const { isPlaying, toggle, exists } = useAmbientAudio(siteConfig.ambientAudio);
   const [toastVisible, setToastVisible] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
@@ -36,13 +59,12 @@ export function HomePage() {
     } catch {}
     return [
       { id: '1', name: 'Explorador Solitário', message: 'Cuidado com a noite na floresta. Algo observa entre as árvores.', timestamp: 'Recente' },
-      { id: '2', name: 'Arquivista de Candeia', message: 'A chama nunca deve se apagar. Mantenha suas tochas acesas.', timestamp: 'Recente' },
+      { id: '2', name: 'Arquivista de Candeia', message: 'A Primeira Chama nunca deve se apagar. Mantenha suas tochas acesas.', timestamp: 'Recente' },
     ];
   });
   const [authorName, setAuthorName] = useState('');
   const [authorMsg, setAuthorMsg] = useState('');
 
-  // Parallax Mouse Hero
   const [heroMouse, setHeroMouse] = useState({ x: 0, y: 0 });
   const reducedMotion = useReducedMotion();
   const storyContainerRef = useRef<HTMLDivElement>(null);
@@ -57,9 +79,8 @@ export function HomePage() {
 
   const handleHeroMouseMove = (e: React.MouseEvent) => {
     if (reducedMotion) return;
-    const { clientX, clientY } = e;
-    const x = (clientX / window.innerWidth - 0.5) * 15;
-    const y = (clientY / window.innerHeight - 0.5) * 15;
+    const x = (e.clientX / window.innerWidth - 0.5) * 15;
+    const y = (e.clientY / window.innerHeight - 0.5) * 15;
     setHeroMouse({ x, y });
   };
 
@@ -80,9 +101,9 @@ export function HomePage() {
     setToastVisible(true);
   };
 
-  // GSAP ScrollTrigger for Chapter Storytelling
+  // GSAP ScrollTrigger for 7-Chapter Storytelling (only active when world is revealed)
   useEffect(() => {
-    if (reducedMotion || !storyContainerRef.current) return;
+    if (isLocked || !truthAccepted || reducedMotion || !storyContainerRef.current) return;
 
     const sections = gsap.utils.toArray<HTMLElement>('.story-chapter-section');
     const ctx = gsap.context(() => {
@@ -95,20 +116,19 @@ export function HomePage() {
           onEnterBack: () => setCurrentChapter(i),
         });
 
-        // Parallax and text fade per line
         const texts = sec.querySelectorAll('.story-reveal-line');
         gsap.fromTo(
           texts,
-          { opacity: 0, y: 30, filter: 'blur(8px)' },
+          { opacity: 0, y: 28, filter: 'blur(6px)' },
           {
             opacity: 1,
             y: 0,
             filter: 'blur(0px)',
-            stagger: 0.15,
-            duration: 1,
+            stagger: 0.12,
+            duration: 0.9,
             scrollTrigger: {
               trigger: sec,
-              start: 'top 75%',
+              start: 'top 78%',
               toggleActions: 'play none none reverse',
             },
           }
@@ -117,26 +137,42 @@ export function HomePage() {
     }, storyContainerRef);
 
     return () => ctx.revert();
-  }, [reducedMotion]);
+  }, [isLocked, truthAccepted, reducedMotion]);
 
+  // ============================================================
+  // 1) ESTADO LOCKED: Somente o Portão da Verdade selado
+  // ============================================================
+  if (isLocked) {
+    return <GateOfTruth />;
+  }
+
+  // ============================================================
+  // 2) ESTADO UNLOCKED (Primeiro acesso): Abertura -> Olho -> Caos -> Trailer
+  // ============================================================
+  if (!truthAccepted) {
+    return (
+      <GateOfTruth
+        onUnlockWorldComplete={() => {
+          try {
+            sessionStorage.setItem(SESSION_TRUTH_KEY, '1');
+          } catch {}
+          setTruthAccepted(true);
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }}
+      />
+    );
+  }
+
+  // ============================================================
+  // 3) ESTADO UNLOCKED (Mundo Revelado)
+  // ============================================================
   return (
     <div className="relative overflow-hidden">
-      {/* SVG Filters for The Collapse (Chapter 3) Glitch/Turbulence */}
-      <svg className="hidden" aria-hidden="true">
-        <filter id="veil-glitch">
-          <feTurbulence type="fractalNoise" baseFrequency="0.05 0.95" numOctaves="2" result="noise" />
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale="12" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-      </svg>
-
-      {/* ============================================================
-          SECTION 1: HERO (Tela Cheia)
-          ============================================================ */}
+      {/* SECTION 1: HERO */}
       <section
         onMouseMove={handleHeroMouseMove}
-        className="relative min-h-screen flex flex-col items-center justify-center px-4 overflow-hidden pt-16"
+        className="relative min-h-screen flex flex-col items-center justify-center px-4 overflow-hidden pt-20"
       >
-        {/* Background Key Art with Ken Burns & Mouse Parallax */}
         <div
           className="absolute inset-0 z-0 pointer-events-none overflow-hidden"
           style={{
@@ -145,7 +181,7 @@ export function HomePage() {
           }}
         >
           <img
-            src="/brand/candeia-key-art.png"
+            src={`${import.meta.env.BASE_URL}brand/candeia-key-art.png`}
             alt="Candeia Arte Principal"
             className="w-full h-full object-cover object-center scale-105"
             style={{
@@ -155,21 +191,17 @@ export function HomePage() {
               (e.target as HTMLImageElement).style.display = 'none';
             }}
           />
-          {/* Gradients to blend key art seamlessly */}
           <div className="absolute inset-0 bg-gradient-to-t from-[#08060f] via-[#08060f]/60 to-[#0e0a1a]/40" />
           <div className="absolute inset-0 bg-radial-gradient from-transparent via-[#08060f]/50 to-[#08060f]" />
         </div>
 
-        {/* Central Content */}
-        <div className="relative z-10 max-w-4xl mx-auto text-center mt-12 sm:mt-0">
-          {/* Visually Hidden H1 for SEO as required */}
+        <div className="relative z-10 max-w-4xl mx-auto text-center mt-8 sm:mt-0">
           <h1 className="sr-only">Candeia RP — Roleplay de Minecraft</h1>
 
-          {/* Subtitle & Tagline reveal */}
           <motion.div
             initial={{ opacity: 0, y: 20, filter: 'blur(10px)' }}
             animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            transition={{ duration: 1, delay: 0.2 }}
+            transition={{ duration: 0.9, delay: 0.1 }}
           >
             <span
               className="inline-block px-4 py-1.5 rounded-full text-xs uppercase tracking-[0.35em] text-[#f2a54a] bg-[#f2a54a]/10 border border-[#f2a54a]/30 mb-6 font-semibold"
@@ -180,9 +212,9 @@ export function HomePage() {
           </motion.div>
 
           <motion.p
-            initial={{ opacity: 0, y: 25, filter: 'blur(8px)' }}
+            initial={{ opacity: 0, y: 20, filter: 'blur(8px)' }}
             animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            transition={{ duration: 1.2, delay: 0.4 }}
+            transition={{ duration: 1.0, delay: 0.25 }}
             className="text-xl sm:text-2xl md:text-3xl text-[#efe6d2] font-medium leading-relaxed max-w-3xl mx-auto mb-4 stone-text"
             style={{ fontFamily: 'Cinzel Decorative, serif' }}
           >
@@ -190,21 +222,20 @@ export function HomePage() {
           </motion.p>
 
           <motion.p
-            initial={{ opacity: 0, y: 20, filter: 'blur(6px)' }}
+            initial={{ opacity: 0, y: 16, filter: 'blur(6px)' }}
             animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            transition={{ duration: 1, delay: 0.7 }}
+            transition={{ duration: 0.9, delay: 0.45 }}
             className="text-base sm:text-lg text-[#c2b8d6]/80 italic max-w-2xl mx-auto mb-10"
             style={{ fontFamily: 'Spectral, serif' }}
           >
             {loreEpigraph}
           </motion.p>
 
-          {/* CTA Action Buttons */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.9 }}
-            className="flex flex-wrap items-center justify-center gap-4"
+            transition={{ duration: 0.7, delay: 0.6 }}
+            className="flex flex-wrap items-center justify-center gap-3.5"
           >
             <a
               href="#historia"
@@ -215,11 +246,11 @@ export function HomePage() {
             </a>
 
             <Link
-              to="/enciclopedia"
-              className="px-6 py-3.5 bg-[#130e22]/90 border border-[#8b3df0] text-[#b57bff] hover:text-white hover:bg-[#8b3df0]/20 font-bold tracking-wider text-sm uppercase rounded-md transition-all shadow-md hover:shadow-[#8b3df0]/30"
+              to="/trailer"
+              className="px-6 py-3.5 bg-[#130e22]/90 border border-[#8c1d2b] text-[#efe6d2] hover:bg-[#8c1d2b]/25 font-bold tracking-wider text-sm uppercase rounded-md transition-all"
               style={{ fontFamily: 'Cinzel, serif' }}
             >
-              Explorar a enciclopédia
+              ▶ Trailer Oficial
             </Link>
 
             <Link
@@ -252,14 +283,9 @@ export function HomePage() {
             )}
           </motion.div>
 
-          {/* Audio Player Toggle */}
-          {exists && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 1.2 }}
-              className="mt-8 flex items-center justify-center gap-2"
-            >
+          {/* Audio Player & Replay Gate Option */}
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            {exists && (
               <button
                 onClick={toggle}
                 className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs text-[#c2b8d6]/70 hover:text-[#f2a54a] bg-[#130e22]/80 border border-[#2b1f47] hover:border-[#f2a54a]/40 transition-all"
@@ -268,11 +294,25 @@ export function HomePage() {
                 <span>{isPlaying ? '🔊' : '🔈'}</span>
                 <span>{isPlaying ? 'Pausar música ambiente' : 'Tocar música ambiente'}</span>
               </button>
-            </motion.div>
-          )}
+            )}
+
+            <button
+              onClick={() => {
+                try {
+                  sessionStorage.removeItem(SESSION_TRUTH_KEY);
+                } catch {}
+                setTruthAccepted(false);
+                window.scrollTo({ top: 0, behavior: 'auto' });
+              }}
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs text-[#c2b8d6]/60 hover:text-[#ef4444] bg-[#130e22]/80 border border-[#2b1f47] hover:border-[#991b1b]/60 transition-all"
+              style={{ fontFamily: 'Inter, sans-serif' }}
+            >
+              <span>👁️</span>
+              <span>Revisitar o Portão da Verdade</span>
+            </button>
+          </div>
         </div>
 
-        {/* Scroll Indicator (Pulsing Flame) */}
         <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 pointer-events-none">
           <span className="text-xl animate-bounce">🕯️</span>
           <span className="text-[11px] uppercase tracking-widest text-[#c2b8d6]/40" style={{ fontFamily: 'Cinzel, serif' }}>
@@ -281,30 +321,54 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* ============================================================
-          SECTION 2: HISTÓRIA EM CAPÍTULOS (Scroll Storytelling)
-          ============================================================ */}
+      {/* SECTION 2: TRAILER OFICIAL */}
+      <section className="py-24 px-4 bg-[#07050c] border-t border-[#2b1f47]/40 relative">
+        <div className="max-w-5xl mx-auto text-center">
+          <span className="text-xs uppercase tracking-[0.35em] text-[#c8a45d] font-semibold block mb-2" style={{ fontFamily: 'Cinzel, serif' }}>
+            {siteConfig.trailerTitle} · {siteConfig.trailerDurationLabel}
+          </span>
+          <h2 className="text-2xl sm:text-4xl lg:text-5xl font-bold stone-text mb-4" style={{ fontFamily: 'Cinzel Decorative, serif' }}>
+            ANTES DE CONHECER CANDEIA, CONHEÇA O QUE ACONTECEU.
+          </h2>
+          <p className="text-base sm:text-xl italic text-[#c2b8d6]/85 max-w-2xl mx-auto mb-10" style={{ fontFamily: 'Spectral, serif' }}>
+            "Uma nova realidade. Histórias esquecidas. Um mundo esperando para ser descoberto."
+          </p>
+
+          <div className="w-full max-w-4xl mx-auto aspect-video rounded-xl overflow-hidden border border-[#c8a45d]/40 bg-black shadow-[0_0_60px_rgba(0,0,0,0.85)]">
+            {siteConfig.trailerVideoUrl && (
+              <video
+                src={`${import.meta.env.BASE_URL}${siteConfig.trailerVideoUrl.replace(/^\//, '')}`}
+                poster={`${import.meta.env.BASE_URL}${siteConfig.trailerPosterUrl.replace(/^\//, '')}`}
+                controls
+                playsInline
+                preload="metadata"
+                className="w-full h-full object-contain bg-black"
+              >
+                Seu navegador não suporta reprodução de vídeo HTML5.
+              </video>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 3: A LORE OFICIAL EM 7 CAPÍTULOS */}
       <section id="historia" ref={storyContainerRef} className="relative">
-        {/* Floating Chapter Progress Bar (Lateral Desktop) */}
-        <div className="hidden xl:flex fixed right-8 top-1/2 -translate-y-1/2 z-40 flex-col items-end gap-5 pointer-events-auto">
+        {/* Lateral Progress Bar (7 Chapters) */}
+        <div className="hidden xl:flex fixed right-8 top-1/2 -translate-y-1/2 z-40 flex-col items-end gap-3.5 pointer-events-auto">
           {loreChapters.map((ch, i) => {
             const isActive = currentChapter === i;
             return (
-              <a
-                key={ch.id}
-                href={`#chapter-${ch.id}`}
-                className="group flex items-center gap-3 transition-all"
-              >
+              <a key={ch.id} href={`#chapter-${ch.id}`} className="group flex items-center gap-3 transition-all">
                 <span
-                  className={`text-xs uppercase tracking-wider font-semibold transition-all ${
+                  className={`text-[11px] uppercase tracking-wider font-semibold transition-all ${
                     isActive ? 'text-[#f2a54a] translate-x-0' : 'text-[#c2b8d6]/30 group-hover:text-[#c2b8d6] translate-x-1'
                   }`}
                   style={{ fontFamily: 'Cinzel, serif' }}
                 >
-                  {ch.label}
+                  {ch.roman}. {ch.label}
                 </span>
                 <span
-                  className={`w-3 h-3 rounded-full border transition-all ${
+                  className={`w-2.5 h-2.5 rounded-full border transition-all ${
                     isActive
                       ? 'bg-[#f2a54a] border-[#f2a54a] shadow-[0_0_12px_#f2a54a] scale-125'
                       : 'bg-transparent border-[#2b1f47] group-hover:border-[#b57bff]'
@@ -322,162 +386,91 @@ export function HomePage() {
           </Link>
         </div>
 
-        {/* --- CAPÍTULO 1: PRÓLOGO --- */}
-        <div
-          id="chapter-prologo"
-          className="story-chapter-section relative min-h-screen flex items-center justify-center px-4 py-24 bg-gradient-to-b from-[#08060f] via-[#120e1a] to-[#0e0a1a]"
-        >
-          {/* Subtle Silhouette Background for World of Contrasts */}
-          <div className="absolute inset-0 pointer-events-none opacity-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#f2a54a]/20 via-transparent to-transparent" />
-          <div className="relative z-10 max-w-3xl mx-auto">
-            <div className="story-reveal-line text-center mb-8">
-              <span className="text-xs uppercase tracking-[0.3em] text-[#f2a54a] font-semibold" style={{ fontFamily: 'Cinzel, serif' }}>
-                Prólogo
-              </span>
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold mt-2 stone-text" style={{ fontFamily: 'Cinzel Decorative, serif' }}>
-                {loreChapters[0].title}
-              </h2>
-            </div>
-            <div className="space-y-6 text-lg sm:text-xl text-[#efe6d2]/90 leading-relaxed font-light" style={{ fontFamily: 'Spectral, serif' }}>
-              {loreChapters[0].paragraphs.map((p, i) => (
-                <p key={i} className="story-reveal-line">
-                  {p}
-                </p>
-              ))}
-            </div>
-          </div>
-        </div>
+        {loreChapters.map((chapter, idx) => {
+          const bgClass = chapterMoodStyles[chapter.mood] || 'bg-[#08060f]';
+          const isVeil = chapter.mood === 'veil';
+          const isFlame = chapter.mood === 'flame';
+          const isCommandments = chapter.mood === 'commandments';
 
-        {/* --- CAPÍTULO 2: O VÉU --- */}
-        <div
-          id="chapter-veu"
-          className="story-chapter-section relative min-h-screen flex items-center justify-center px-4 py-24 bg-gradient-to-b from-[#0e0a1a] via-[#130924] to-[#0e0a1a]"
-        >
-          {/* Central Vertical Purple Light Beam (The Veil Vibrating) */}
-          <div
-            className="absolute left-1/2 top-0 bottom-0 -translate-x-1/2 w-[3px] bg-gradient-to-b from-transparent via-[#8b3df0] to-transparent shadow-[0_0_25px_#8b3df0,0_0_50px_#b57bff] pointer-events-none"
-            style={{
-              animation: reducedMotion ? 'none' : 'veilVibrate 4s ease-in-out infinite alternate',
-            }}
-          />
-          <div className="relative z-10 max-w-3xl mx-auto">
-            <div className="story-reveal-line text-center mb-8">
-              <span className="text-xs uppercase tracking-[0.3em] text-[#b57bff] font-semibold" style={{ fontFamily: 'Cinzel, serif' }}>
-                Capítulo II
-              </span>
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold mt-2 stone-text" style={{ fontFamily: 'Cinzel Decorative, serif' }}>
-                {loreChapters[1].title}
-              </h2>
-            </div>
-            <div className="space-y-6 text-lg sm:text-xl text-[#efe6d2]/90 leading-relaxed font-light" style={{ fontFamily: 'Spectral, serif' }}>
-              {loreChapters[1].paragraphs.map((p, i) => (
-                <p key={i} className="story-reveal-line">
-                  {p}
-                </p>
-              ))}
-            </div>
-          </div>
-        </div>
+          return (
+            <div
+              key={chapter.id}
+              id={`chapter-${chapter.id}`}
+              className={`story-chapter-section relative min-h-[85vh] flex items-center justify-center px-4 py-24 overflow-hidden ${bgClass}`}
+            >
+              {isVeil && (
+                <div
+                  className="absolute left-1/2 top-0 bottom-0 -translate-x-1/2 w-[3px] bg-gradient-to-b from-transparent via-[#8b3df0] to-transparent shadow-[0_0_25px_#8b3df0,0_0_50px_#b57bff] pointer-events-none"
+                  style={{
+                    animation: reducedMotion ? 'none' : 'veilVibrate 4s ease-in-out infinite alternate',
+                  }}
+                />
+              )}
+              {isFlame && (
+                <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,_rgba(242,165,74,0.14)_0%,_transparent_65%)]" />
+              )}
+              {isCommandments && (
+                <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,_rgba(140,29,43,0.15)_0%,_transparent_65%)]" />
+              )}
 
-        {/* --- CAPÍTULO 3: O COLAPSO (The Climax & Veil Rupture) --- */}
-        <div
-          id="chapter-colapso"
-          className="story-chapter-section relative min-h-screen flex items-center justify-center px-4 py-24 bg-gradient-to-b from-[#0e0a1a] via-[#1f0533] to-[#040206] overflow-hidden"
-        >
-          {/* Rupture Visual Flash Lines */}
-          <div className="absolute inset-0 pointer-events-none opacity-20 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#b57bff] via-[#3b1670] to-transparent animate-pulse" />
-          <div className="relative z-10 max-w-3xl mx-auto text-center">
-            <div className="story-reveal-line mb-8">
-              <span className="text-xs uppercase tracking-[0.3em] text-[#ff6188] font-bold" style={{ fontFamily: 'Cinzel, serif' }}>
-                Capítulo III · O Clímax
-              </span>
-              <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold mt-2 text-[#b57bff] tracking-wide" style={{ fontFamily: 'Cinzel Decorative, serif' }}>
-                {loreChapters[2].title}
-              </h2>
-            </div>
-            <div className="space-y-6 text-xl sm:text-2xl leading-relaxed" style={{ fontFamily: 'Spectral, serif' }}>
-              {loreChapters[2].paragraphs.map((p, i) => {
-                const isHighlight = p.includes('rompido') || p.includes('impossível') || p.includes('mudou');
-                return (
-                  <p
-                    key={i}
-                    className={`story-reveal-line ${
-                      isHighlight
-                        ? 'text-[#f2a54a] font-bold tracking-wider text-2xl sm:text-3xl'
-                        : 'text-[#efe6d2]'
+              <div className="relative z-10 max-w-3xl mx-auto text-center">
+                <div className="story-reveal-line mb-8">
+                  <span
+                    className={`text-xs uppercase tracking-[0.35em] font-semibold ${
+                      isCommandments ? 'text-[#ff6188]' : isVeil ? 'text-[#b57bff]' : 'text-[#f2a54a]'
                     }`}
+                    style={{ fontFamily: 'Cinzel, serif' }}
                   >
-                    {p}
-                  </p>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        {/* --- CAPÍTULO 4: CANDEIA --- */}
-        <div
-          id="chapter-candeia"
-          className="story-chapter-section relative min-h-screen flex items-center justify-center px-4 py-24 bg-gradient-to-b from-[#040206] via-[#0c0817] to-[#08060f]"
-        >
-          {/* Candle Flame Growing Radial Light */}
-          <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,_rgba(242,165,74,0.12)_0%,_transparent_65%)]" />
-          <div className="relative z-10 max-w-3xl mx-auto text-center">
-            {/* Candle Emblem */}
-            <div className="text-4xl mb-4 animate-pulse">🕯️</div>
-            <div className="story-reveal-line mb-8">
-              <span className="text-xs uppercase tracking-[0.3em] text-[#f2a54a] font-semibold" style={{ fontFamily: 'Cinzel, serif' }}>
-                Capítulo IV
-              </span>
-              <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold mt-2 stone-text" style={{ fontFamily: 'Cinzel Decorative, serif' }}>
-                {loreChapters[3].title}
-              </h2>
-            </div>
-            <div className="space-y-6 text-lg sm:text-xl text-[#efe6d2]/90 leading-relaxed font-light text-left sm:text-center" style={{ fontFamily: 'Spectral, serif' }}>
-              {loreChapters[3].paragraphs.map((p, i) => {
-                const isQuestion = p.includes('?');
-                const isEnding = p.includes('começar novamente');
-                return (
-                  <p
-                    key={i}
-                    className={`story-reveal-line ${
-                      isQuestion
-                        ? 'text-[#b57bff] italic text-xl font-medium'
-                        : isEnding
-                        ? 'text-[#f2a54a] font-bold text-2xl sm:text-3xl pt-4'
-                        : ''
-                    }`}
+                    Capítulo {chapter.roman}
+                  </span>
+                  <h2
+                    className="text-3xl sm:text-4xl lg:text-5xl font-bold mt-2 stone-text"
+                    style={{ fontFamily: 'Cinzel Decorative, serif' }}
                   >
-                    {p}
-                  </p>
-                );
-              })}
-            </div>
+                    {chapter.title}
+                  </h2>
+                </div>
 
-            {/* CTAs after story completion */}
-            <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
-              <Link
-                to="/racas"
-                className="px-6 py-3 bg-gradient-to-r from-[#f2a54a] to-[#e0602f] text-[#08060f] font-bold uppercase tracking-wider text-sm rounded-md shadow-lg shadow-[#f2a54a]/20 hover:scale-105 transition-all"
-                style={{ fontFamily: 'Cinzel, serif' }}
-              >
-                Conhecer as 14 Raças
-              </Link>
-              <Link
-                to="/lore"
-                className="px-6 py-3 bg-[#130e22] border border-[#2b1f47] text-[#c2b8d6] hover:text-[#efe6d2] hover:border-[#8b3df0]/50 font-bold uppercase tracking-wider text-sm rounded-md transition-all"
-                style={{ fontFamily: 'Cinzel, serif' }}
-              >
-                Ler Lore Completa em Modo Texto
-              </Link>
+                <div className="space-y-5 text-lg sm:text-xl text-[#efe6d2]/90 leading-relaxed font-light" style={{ fontFamily: 'Spectral, serif' }}>
+                  {chapter.paragraphs.map((p, pIdx) => (
+                    <p key={pIdx} className="story-reveal-line">
+                      {p}
+                    </p>
+                  ))}
+                </div>
+
+                {idx === loreChapters.length - 1 && (
+                  <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
+                    <Link
+                      to="/mundo"
+                      className="px-6 py-3 bg-gradient-to-r from-[#f2a54a] to-[#e0602f] text-[#08060f] font-bold uppercase tracking-wider text-sm rounded-md shadow-lg shadow-[#f2a54a]/20 hover:scale-105 transition-all"
+                      style={{ fontFamily: 'Cinzel, serif' }}
+                    >
+                      Memórias &amp; Líderes
+                    </Link>
+                    <Link
+                      to="/racas"
+                      className="px-6 py-3 bg-[#130e22] border border-[#2b1f47] text-[#c2b8d6] hover:text-[#efe6d2] hover:border-[#f2a54a]/50 font-bold uppercase tracking-wider text-sm rounded-md transition-all"
+                      style={{ fontFamily: 'Cinzel, serif' }}
+                    >
+                      Conhecer as 14 Raças
+                    </Link>
+                    <Link
+                      to="/misterios"
+                      className="px-6 py-3 bg-[#130e22] border border-[#2b1f47] text-[#b57bff] hover:text-[#efe6d2] hover:border-[#8b3df0]/60 font-bold uppercase tracking-wider text-sm rounded-md transition-all"
+                      style={{ fontFamily: 'Cinzel, serif' }}
+                    >
+                      Aquilo que foi Esquecido
+                    </Link>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-        </div>
+          );
+        })}
       </section>
 
-      {/* ============================================================
-          SECTION 3: PRÉVIA DA ENCICLOPÉDIA
-          ============================================================ */}
+      {/* SECTION 4: PRÉVIA DA ENCICLOPÉDIA */}
       <section className="py-24 px-4 bg-[#0e0a1a] border-t border-[#2b1f47]/50 relative">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
@@ -488,11 +481,11 @@ export function HomePage() {
               Enciclopédia de Candeia
             </h2>
             <p className="text-[#c2b8d6] max-w-xl mx-auto text-base sm:text-lg mt-3" style={{ fontFamily: 'Spectral, serif' }}>
-              Tudo o que se sabe sobre o mundo após o colapso. Arquivos liberados e categorias seladas à espera de novos exploradores.
+              Registros do continente, linhagens raciais, mandamentos e os mistérios além do Véu.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {encyclopediaCategories.map((cat) => (
               <CategoryCard key={cat.slug} category={cat} />
             ))}
@@ -500,18 +493,16 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* ============================================================
-          SECTION 4: SOBRE O SERVIDOR
-          ============================================================ */}
+      {/* SECTION 5: SOBRE O UNIVERSO */}
       <section className="py-24 px-4 bg-[#08060f] border-t border-[#2b1f47]/40 relative">
         <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center gap-12 bg-[#130e22]/60 p-8 sm:p-12 rounded-2xl border border-[#2b1f47]">
           <div className="shrink-0 w-48 h-48 sm:w-60 sm:h-60 rounded-xl overflow-hidden border border-[#8b3df0]/40 shadow-xl shadow-[#8b3df0]/10 bg-[#08060f]">
             <img
-              src="/brand/candeia-logo-roxo.png"
+              src={`${import.meta.env.BASE_URL}brand/candeia-logo-roxo.png`}
               alt="Candeia SMP Selo"
               className="w-full h-full object-cover"
               onError={(e) => {
-                (e.target as HTMLImageElement).src = '/brand/candeia-key-art.png';
+                (e.target as HTMLImageElement).src = `${import.meta.env.BASE_URL}brand/candeia-key-art.png`;
               }}
             />
           </div>
@@ -526,10 +517,9 @@ export function HomePage() {
               "{siteConfig.tagline}"
             </p>
             <p className="text-[#c2b8d6] leading-relaxed text-base sm:text-lg mb-6" style={{ fontFamily: 'Spectral, serif' }}>
-              Candeia é um servidor de roleplay e sobrevivência de Minecraft imerso em dark fantasy místico.
-              Após o rompimento do véu que separava a realidade humana do desconhecido, indivíduos despertam em uma terra nova,
-              descobrindo traços ancestrais e poderes esquecidos. Com 14 raças jogáveis do mod Races Reborn e lore própria em expansão,
-              sua história começa onde o mundo antigo terminou.
+              Candeia é um continente aberto erguido ao redor do Planalto de Cobre e da Primeira Chama.
+              Após o Pacto do Último Véu e o enfraquecimento dos antigos selos, representantes de diversas linhagens
+              despertam com memórias fragmentadas, prontos para reconstruir reinos e desvendar aquilo que foi esquecido.
             </p>
             <div className="flex flex-wrap gap-4">
               <Link
@@ -540,20 +530,18 @@ export function HomePage() {
                 Baixar Modpack
               </Link>
               <Link
-                to="/lore"
+                to="/a-verdade"
                 className="px-5 py-2.5 border border-[#2b1f47] text-[#c2b8d6] hover:text-[#efe6d2] font-bold text-xs uppercase tracking-wider rounded transition-colors"
                 style={{ fontFamily: 'Cinzel, serif' }}
               >
-                História Completa
+                Sobre A Verdade
               </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ============================================================
-          SECTION 5: COMUNIDADE & MURAL DE MENSAGENS
-          ============================================================ */}
+      {/* SECTION 6: COMUNIDADE & MURAL DE MENSAGENS */}
       <section className="py-24 px-4 bg-[#0e0a1a] border-t border-[#2b1f47]/50 relative">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
@@ -565,70 +553,6 @@ export function HomePage() {
             </h2>
           </div>
 
-          {/* Social Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
-            {siteConfig.discordUrl ? (
-              <a
-                href={siteConfig.discordUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-8 rounded-xl bg-[#130e22] border border-[#2b1f47] hover:border-[#7289da]/60 transition-all group flex flex-col items-center text-center shadow-lg"
-              >
-                <div className="w-14 h-14 rounded-full bg-[#7289da]/10 text-[#7289da] flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">
-                  💬
-                </div>
-                <h3 className="text-xl font-bold text-[#efe6d2] mb-2" style={{ fontFamily: 'Cinzel, serif' }}>Discord Oficial</h3>
-                <p className="text-sm text-[#c2b8d6]/70 leading-relaxed" style={{ fontFamily: 'Inter, sans-serif' }}>
-                  Converse com outros jogadores, participe das votações de lore e tire dúvidas com a staff.
-                </p>
-                <span className="mt-4 text-xs font-bold text-[#7289da] uppercase tracking-wider group-hover:underline">
-                  Entrar no Discord →
-                </span>
-              </a>
-            ) : null}
-
-            {siteConfig.instagramUrl ? (
-              <a
-                href={siteConfig.instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-8 rounded-xl bg-[#130e22] border border-[#2b1f47] hover:border-[#E1306C]/60 transition-all group flex flex-col items-center text-center shadow-lg"
-              >
-                <div className="w-14 h-14 rounded-full bg-[#E1306C]/10 text-[#E1306C] flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">
-                  📸
-                </div>
-                <h3 className="text-xl font-bold text-[#efe6d2] mb-2" style={{ fontFamily: 'Cinzel, serif' }}>Instagram</h3>
-                <p className="text-sm text-[#c2b8d6]/70 leading-relaxed" style={{ fontFamily: 'Inter, sans-serif' }}>
-                  Acompanhe teasers visuais, capturas de tela cinemáticas e novidades da temporada.
-                </p>
-                <span className="mt-4 text-xs font-bold text-[#E1306C] uppercase tracking-wider group-hover:underline">
-                  Seguir no Insta →
-                </span>
-              </a>
-            ) : null}
-
-            {siteConfig.youtubeUrl ? (
-              <a
-                href={siteConfig.youtubeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-8 rounded-xl bg-[#130e22] border border-[#2b1f47] hover:border-[#FF0000]/60 transition-all group flex flex-col items-center text-center shadow-lg"
-              >
-                <div className="w-14 h-14 rounded-full bg-[#FF0000]/10 text-[#FF0000] flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">
-                  🎬
-                </div>
-                <h3 className="text-xl font-bold text-[#efe6d2] mb-2" style={{ fontFamily: 'Cinzel, serif' }}>YouTube</h3>
-                <p className="text-sm text-[#c2b8d6]/70 leading-relaxed" style={{ fontFamily: 'Inter, sans-serif' }}>
-                  Trailers oficiais, episódios da saga e transmissões ao vivo de eventos do roleplay.
-                </p>
-                <span className="mt-4 text-xs font-bold text-[#FF0000] uppercase tracking-wider group-hover:underline">
-                  Inscrever-se →
-                </span>
-              </a>
-            ) : null}
-          </div>
-
-          {/* Mural de Mensagens (Community Board) */}
           {siteConfig.enableMessageBoard && (
             <div className="p-8 bg-[#130e22] border border-[#2b1f47] rounded-xl max-w-4xl mx-auto">
               <div className="flex items-center gap-3 mb-6">
@@ -643,7 +567,6 @@ export function HomePage() {
                 </div>
               </div>
 
-              {/* Form */}
               <form onSubmit={handleAddMessage} className="space-y-4 mb-8">
                 <div className="grid grid-cols-1 sm:grid-cols-[180px_1fr] gap-3">
                   <input
@@ -679,7 +602,6 @@ export function HomePage() {
                 </div>
               </form>
 
-              {/* Messages List */}
               <div className="space-y-3 max-h-64 overflow-y-auto pr-2">
                 {messages.map((m) => (
                   <div key={m.id} className="p-3 bg-[#08060f]/60 rounded border border-[#2b1f47]/50 text-sm">
@@ -700,22 +622,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Toast Notification */}
       <Toast message={toastMsg} visible={toastVisible} onClose={() => setToastVisible(false)} />
-
-      {/* Inline styles for custom animations */}
-      <style>{`
-        @keyframes kenBurns {
-          0% { transform: scale(1.02) translate(0, 0); }
-          50% { transform: scale(1.08) translate(-1%, -1%); }
-          100% { transform: scale(1.02) translate(1%, 0.5%); }
-        }
-        @keyframes veilVibrate {
-          0% { opacity: 0.6; transform: translateX(-50%) scaleX(1); }
-          50% { opacity: 1; transform: translateX(-50%) scaleX(2.5); filter: blur(1px); }
-          100% { opacity: 0.7; transform: translateX(-50%) scaleX(1); }
-        }
-      `}</style>
     </div>
   );
 }
