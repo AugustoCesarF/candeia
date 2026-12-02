@@ -1,15 +1,13 @@
 // ============================================================
 // Service Worker — CANDEIA SMP PWA
-// Regra de Segurança:
-// - Faz cache SOMENTE de assets estáticos e imagens públicas.
-// - NUNCA armazena em cache respostas de API, tokens de auth,
-//   rotas /admin, dados privados ou sessões de usuário.
+// Regra de Segurança e Integridade:
+// - Faz cache SOMENTE de imagens estáticas e manifest.
+// - NUNCA faz cache de HTML, bundles JS (/assets/), respostas
+//   de API, tokens de auth, rotas /admin ou vídeos.
 // ============================================================
 
-const CACHE_NAME = 'candeia-static-v1';
+const CACHE_NAME = 'candeia-static-v2';
 const STATIC_ASSETS = [
-  './',
-  './index.html',
   './manifest.webmanifest',
   './favicon.svg',
   './icons/icon-192.png',
@@ -36,7 +34,6 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Clear dynamic runtime state when notified of logout
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'CANDEIA_LOGOUT') {
     caches.keys().then((keys) =>
@@ -55,9 +52,11 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // NUNCA fazer cache de Supabase Auth, REST, Storage, Realtime, Functions ou rotas /admin
+  // Nunca interceptar Supabase, Auth, API, Admin, HTML ou bundles /assets/
   if (
+    request.mode === 'navigate' ||
     url.hostname.includes('supabase.co') ||
+    url.pathname.includes('/assets/') ||
     url.pathname.includes('/auth/') ||
     url.pathname.includes('/rest/') ||
     url.pathname.includes('/functions/') ||
@@ -73,29 +72,20 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for HTML navigation so locked/unlocked state and latest shell always stay fresh
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request).catch(() => caches.match('./index.html'))
-    );
-    return;
-  }
-
-  // Cache-first only for static same-origin assets
-  if (url.origin === self.location.origin) {
+  // Cache-first apenas para imagens estáticas e ícones públicos
+  if (
+    url.origin === self.location.origin &&
+    (url.pathname.includes('/icons/') ||
+      url.pathname.includes('/brand/') ||
+      url.pathname.includes('/racas/') ||
+      url.pathname.includes('/gate/'))
+  ) {
     event.respondWith(
       caches.match(request).then((cached) => {
         if (cached) return cached;
         return fetch(request).then((response) => {
-          if (
-            response &&
-            response.status === 200 &&
-            (url.pathname.includes('/assets/') ||
-              url.pathname.includes('/icons/') ||
-              url.pathname.includes('/brand/') ||
-              url.pathname.includes('/racas/') ||
-              url.pathname.includes('/gate/'))
-          ) {
+          const contentType = response?.headers?.get('content-type') || '';
+          if (response && response.status === 200 && !contentType.includes('text/html')) {
             const copy = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
           }

@@ -19,9 +19,9 @@ export function GateOfTruth({ onUnlockWorldComplete }: GateOfTruthProps) {
   const reducedMotion = useReducedMotion();
 
   const [phase, setPhase] = useState<GatePhase>('opening');
-  const [doorOpened, setDoorOpened] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(false);
 
+  const gateVideoRef = useRef<HTMLVideoElement | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const droneGainRef = useRef<GainNode | null>(null);
 
@@ -72,7 +72,7 @@ export function GateOfTruth({ onUnlockWorldComplete }: GateOfTruthProps) {
     }
   }, [soundEnabled]);
 
-  // Stop procedural audio on unmount or tab switch
+  // Stop procedural audio on unmount
   useEffect(() => {
     return () => {
       if (audioCtxRef.current) {
@@ -81,25 +81,36 @@ export function GateOfTruth({ onUnlockWorldComplete }: GateOfTruthProps) {
     };
   }, []);
 
-  // UNLOCKED sequence: dark -> chains move -> runes glow -> doors split -> fog & eye -> revealed
+  // UNLOCKED sequence: play gate opening MP4 -> transition cleanly to 'revealed'
   useEffect(() => {
-    if (isLocked) return;
+    if (isLocked || phase !== 'opening') return;
 
     if (reducedMotion) {
       const t = setTimeout(() => {
-        setDoorOpened(true);
+        if (gateVideoRef.current && Number.isFinite(gateVideoRef.current.duration) && gateVideoRef.current.duration > 0) {
+          gateVideoRef.current.currentTime = gateVideoRef.current.duration;
+          gateVideoRef.current.pause();
+        }
         setPhase('revealed');
       }, 250);
       return () => clearTimeout(t);
     }
 
-    const t1 = setTimeout(() => setDoorOpened(true), 900);
-    const t2 = setTimeout(() => setPhase('revealed'), 3200);
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-    };
-  }, [isLocked, reducedMotion]);
+    const vid = gateVideoRef.current;
+    if (vid) {
+      vid.currentTime = 0;
+      vid.play().catch(() => {
+        // Caso o navegador restrinja autoplay, o fallback abaixo garante o avanço para 'revealed'
+      });
+    }
+
+    // Segurança para nunca travar caso o navegador interrompa o vídeo
+    const fallbackTimer = setTimeout(() => {
+      setPhase('revealed');
+    }, 11500);
+
+    return () => clearTimeout(fallbackTimer);
+  }, [isLocked, phase, reducedMotion]);
 
   // Toggle void fullscreen mode during chaos & trailer
   useEffect(() => {
@@ -113,8 +124,15 @@ export function GateOfTruth({ onUnlockWorldComplete }: GateOfTruthProps) {
     };
   }, [phase]);
 
+  const handleReplayOpening = () => {
+    setPhase('opening');
+    if (gateVideoRef.current) {
+      gateVideoRef.current.currentTime = 0;
+      gateVideoRef.current.play().catch(() => {});
+    }
+  };
+
   const handleAcceptTruth = () => {
-    // Fade out procedural drone smoothly before trailer
     if (droneGainRef.current && audioCtxRef.current) {
       try {
         droneGainRef.current.gain.exponentialRampToValueAtTime(0.0001, audioCtxRef.current.currentTime + 1.2);
@@ -133,7 +151,6 @@ export function GateOfTruth({ onUnlockWorldComplete }: GateOfTruthProps) {
   if (isLocked) {
     return (
       <section className="relative min-h-screen w-full bg-black text-[#e9dfd6] flex flex-col items-center justify-center overflow-hidden px-4 py-24">
-        {/* Deep Atmospheric Fog & Darkness */}
         <div
           className="absolute inset-0 pointer-events-none opacity-40"
           style={{
@@ -150,7 +167,6 @@ export function GateOfTruth({ onUnlockWorldComplete }: GateOfTruthProps) {
           }}
         />
 
-        {/* Monumental Sealed Gate Visual */}
         <div className="relative z-10 max-w-4xl w-full flex flex-col items-center text-center">
           <span
             className="text-[11px] sm:text-xs uppercase tracking-[0.42em] text-[#b9a9a0]/70 mb-5 block"
@@ -159,18 +175,15 @@ export function GateOfTruth({ onUnlockWorldComplete }: GateOfTruthProps) {
             CANDEIA — O mundo que sussurra.
           </span>
 
-          {/* Stone Gate Artwork Container */}
           <div className="relative w-full max-w-2xl aspect-[16/10] sm:aspect-[16/9] rounded-lg overflow-hidden border border-[#2d2833] shadow-[0_0_80px_rgba(0,0,0,0.95)] mb-8 bg-black">
             <img
               src={`${import.meta.env.BASE_URL}${siteConfig.gateClosedImage.replace(/^\//, '')}`}
               alt="O Portão da Verdade selado"
               className="w-full h-full object-cover object-center opacity-85 contrast-110 brightness-90"
             />
-            {/* Dark Gothic Vignette & Subtle Rune Frame */}
             <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-black/75 pointer-events-none" />
             <div className="absolute inset-0 shadow-[inset_0_0_60px_rgba(0,0,0,0.95)] pointer-events-none" />
 
-            {/* Subtle Sealed Center Seam & Lock Sigil */}
             <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-px bg-gradient-to-b from-transparent via-[#c8a45d]/25 to-transparent pointer-events-none" />
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full border border-[#c8a45d]/30 bg-black/55 backdrop-blur-xs flex items-center justify-center shadow-[0_0_25px_rgba(0,0,0,0.9)]">
@@ -181,7 +194,6 @@ export function GateOfTruth({ onUnlockWorldComplete }: GateOfTruthProps) {
             </div>
           </div>
 
-          {/* Gate Typography */}
           <h1
             className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-[0.14em] stone-text mb-4"
             style={{ fontFamily: 'Cinzel Decorative, serif' }}
@@ -203,7 +215,6 @@ export function GateOfTruth({ onUnlockWorldComplete }: GateOfTruthProps) {
             Aquilo que foi selado permanece adormecido. Por enquanto.
           </p>
 
-          {/* Single Allowed Public Action */}
           <Link
             to="/download"
             className="px-10 py-4 bg-gradient-to-b from-[#231d19] to-[#120e0d] border border-[#c8a45d]/60 hover:border-[#c8a45d] text-[#e9dfd6] hover:text-[#f2a54a] font-bold tracking-[0.25em] text-sm uppercase rounded transition-all shadow-[0_0_30px_rgba(200,164,93,0.12)] hover:shadow-[0_0_35px_rgba(200,164,93,0.28)] pixel-corners"
@@ -217,7 +228,7 @@ export function GateOfTruth({ onUnlockWorldComplete }: GateOfTruthProps) {
   }
 
   // ============================================================
-  // RENDERIZAÇÃO: ESTADO UNLOCKED (ABERTURA, OLHO, CAOS E TRAILER)
+  // RENDERIZAÇÃO: ESTADO UNLOCKED (ABERTURA MP4, SABER TUDO, CAOS E TRAILER)
   // ============================================================
   return (
     <section
@@ -249,92 +260,49 @@ export function GateOfTruth({ onUnlockWorldComplete }: GateOfTruthProps) {
       )}
 
       <AnimatePresence mode="wait">
-        {/* PHASE 1 & 2: OPENING & REVEALED */}
+        {/* PHASE 1 & 2: GATE OPENING VIDEO (MP4) & REVEALED */}
         {(phase === 'opening' || phase === 'revealed') && (
           <motion.div
             key="gate-open-stage"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.5 }}
             className="relative z-10 max-w-5xl w-full flex flex-col items-center text-center pt-8"
           >
-            {/* Split Stone Gate Container with Mist & Eye Emerging */}
-            <div className="relative w-full max-w-3xl aspect-[16/9] rounded-lg overflow-hidden border border-[#2d2833] bg-black shadow-[0_0_90px_rgba(0,0,0,1)] mb-8">
-              {/* Deep Interior Texture + Fog */}
-              <img
-                src={`${import.meta.env.BASE_URL}${siteConfig.gateOpeningImage.replace(/^\//, '')}`}
-                alt="Interior sombrio além do Portão da Verdade"
-                className="absolute inset-0 w-full h-full object-cover opacity-85"
+            {/* Atmospheric Gate Opening MP4 */}
+            <div className="relative w-full max-w-4xl aspect-video rounded-xl overflow-hidden border border-[#2d2833] bg-black shadow-[0_0_90px_rgba(0,0,0,1)] mb-8">
+              <video
+                ref={gateVideoRef}
+                src={`${import.meta.env.BASE_URL}${siteConfig.gateOpeningVideo.replace(/^\//, '')}`}
+                poster={`${import.meta.env.BASE_URL}${siteConfig.gateClosedImage.replace(/^\//, '')}`}
+                autoPlay
+                muted
+                playsInline
+                preload="auto"
+                onEnded={() => setPhase('revealed')}
+                onError={() => setPhase('revealed')}
+                className="w-full h-full object-cover bg-black"
               />
 
-              {/* Swirling Dark Mist inside Threshold */}
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  background:
-                    'radial-gradient(circle at 50% 50%, rgba(139,61,240,0.22) 0%, rgba(140,29,43,0.16) 40%, rgba(0,0,0,0.92) 85%)',
-                  animation: reducedMotion ? 'none' : 'fogDriftSlow 10s ease-in-out infinite',
-                }}
-              />
+              {/* Subtle Vignette */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/35 pointer-events-none" />
 
-              {/* Colossal Eye Emerging from Inside */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.7 }}
-                animate={{
-                  opacity: doorOpened ? 1 : 0,
-                  scale: doorOpened ? 1 : 0.7,
-                }}
-                transition={{ duration: 1.5, delay: reducedMotion ? 0 : 0.8 }}
-                className="absolute inset-0 flex items-center justify-center z-10"
-              >
-                <TruthEye />
-              </motion.div>
-
-              {/* Left Door Half */}
-              <div
-                className="absolute inset-y-0 left-0 w-1/2 overflow-hidden z-20 transition-transform duration-[2200ms] ease-in-out border-r border-[#c8a45d]/30"
-                style={{
-                  transform: doorOpened ? 'translateX(-78%)' : 'translateX(0)',
-                }}
-              >
-                <img
-                  src={`${import.meta.env.BASE_URL}${siteConfig.gateClosedImage.replace(/^\//, '')}`}
-                  alt=""
-                  className="w-[200%] max-w-none h-full object-cover object-left"
-                />
-                <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-transparent to-black/60" />
-              </div>
-
-              {/* Right Door Half */}
-              <div
-                className="absolute inset-y-0 right-0 w-1/2 overflow-hidden z-20 transition-transform duration-[2200ms] ease-in-out border-l border-[#c8a45d]/30"
-                style={{
-                  transform: doorOpened ? 'translateX(78%)' : 'translateX(0)',
-                }}
-              >
-                <img
-                  src={`${import.meta.env.BASE_URL}${siteConfig.gateClosedImage.replace(/^\//, '')}`}
-                  alt=""
-                  className="w-[200%] max-w-none h-full object-cover object-right -translate-x-1/2"
-                />
-                <div className="absolute inset-0 bg-gradient-to-l from-black/70 via-transparent to-black/60" />
-              </div>
-
-              {/* Chains Moving/Breaking Away */}
-              <div
-                className={`absolute inset-0 z-30 pointer-events-none transition-all duration-1000 ${
-                  doorOpened ? 'opacity-0 scale-110' : 'opacity-90'
-                }`}
-                style={{
-                  animation: !doorOpened && !reducedMotion ? 'chainTremble 0.45s infinite' : 'none',
-                }}
-              >
-                <svg className="w-full h-full" viewBox="0 0 800 450" preserveAspectRatio="none">
-                  <line x1="0" y1="90" x2="800" y2="330" stroke="#78716c" strokeWidth="6" strokeDasharray="16 8" opacity="0.7" />
-                  <line x1="800" y1="90" x2="0" y2="330" stroke="#78716c" strokeWidth="6" strokeDasharray="16 8" opacity="0.7" />
-                  <circle cx="400" cy="225" r="56" fill="none" stroke="#c8a45d" strokeWidth="2.5" opacity="0.65" />
-                </svg>
-              </div>
+              {phase === 'opening' && (
+                <button
+                  onClick={() => {
+                    if (gateVideoRef.current && Number.isFinite(gateVideoRef.current.duration) && gateVideoRef.current.duration > 0) {
+                      gateVideoRef.current.currentTime = gateVideoRef.current.duration;
+                      gateVideoRef.current.pause();
+                    }
+                    setPhase('revealed');
+                  }}
+                  className="absolute bottom-3 right-3 z-20 px-3 py-1.5 rounded bg-black/70 border border-[#2d2833] hover:border-[#c8a45d]/60 text-[11px] uppercase tracking-widest text-[#b9a9a0] hover:text-[#e9dfd6] transition-all"
+                  style={{ fontFamily: 'Cinzel, serif' }}
+                >
+                  Pular abertura
+                </button>
+              )}
             </div>
 
             {/* Revealed Message & SABER TUDO CTA */}
@@ -366,6 +334,16 @@ export function GateOfTruth({ onUnlockWorldComplete }: GateOfTruthProps) {
                 >
                   Saber tudo é perder tudo.
                 </p>
+
+                {!reducedMotion && (
+                  <button
+                    onClick={handleReplayOpening}
+                    className="mt-5 text-[11px] uppercase tracking-[0.2em] text-[#b9a9a0]/55 hover:text-[#c8a45d] transition-colors"
+                    style={{ fontFamily: 'Inter, sans-serif' }}
+                  >
+                    Rever abertura do Portão
+                  </button>
+                )}
               </motion.div>
             )}
           </motion.div>
