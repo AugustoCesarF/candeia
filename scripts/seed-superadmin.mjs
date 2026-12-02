@@ -95,5 +95,8 @@ async function main() {
 
 main().catch((err) => {
   console.error('Falha ao provisionar SUPERADMIN:', err.message || err);
+  if (err?.status || err?.code) {
+    console.error('Detalhes Auth/DB:', { status: err.status, code: err.code });
+  }
   process.exit(1);
 });

@@ -378,6 +378,17 @@ insert into public.race_leaders (race_slug, leader_name)
 select slug, null from public.races
 on conflict (race_slug) do nothing;
 
--- Habilitar Realtime para propagação instantânea do Portão da Verdade e Notificações
-alter publication supabase_realtime add table public.site_settings;
-alter publication supabase_realtime add table public.notifications;
+-- Habilitar Realtime para propagação instantânea do Portão da Verdade e Notificações (idempotente)
+do $$
+begin
+  alter publication supabase_realtime add table public.site_settings;
+exception
+  when duplicate_object then null;
+end $$;
+
+do $$
+begin
+  alter publication supabase_realtime add table public.notifications;
+exception
+  when duplicate_object then null;
+end $$;

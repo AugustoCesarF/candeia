@@ -71,16 +71,29 @@ as $$
 declare
   raw_username text;
   safe_display text;
+  is_seed_user boolean;
 begin
+  is_seed_user :=
+    coalesce(new.raw_app_meta_data->>'created_by_seed', 'false') = 'true'
+    or (
+      lower(coalesce(new.email, '')) = 'candeia@admin.com'
+      and not exists (select 1 from public.profiles where is_primary_superadmin = true)
+    );
+
   -- Bloquear novos cadastros públicos enquanto o Portão estiver LOCKED
-  -- (exceto criação privilegiada pelo servidor com service_role / skip_portal_lock)
-  if not public.is_portal_unlocked() and coalesce(new.raw_app_meta_data->>'created_by_seed', 'false') <> 'true' then
+  -- (exceto provisionamento inicial único do SUPERADMIN)
+  if not public.is_portal_unlocked() and not is_seed_user then
     raise exception 'O Portão da Verdade está selado. Cadastros públicos estão temporariamente desabilitados.';
   end if;
 
   raw_username := lower(regexp_replace(coalesce(new.raw_user_meta_data->>'username', 'viajante_' || substr(replace(new.id::text, '-', ''), 1, 8)), '[^a-z0-9_]', '_', 'g'));
   if char_length(raw_username) < 3 then
     raw_username := 'viajante_' || substr(replace(new.id::text, '-', ''), 1, 6);
+  end if;
+
+  -- Evita colisão de username caso algum registro antigo já utilize o mesmo identificador
+  if exists (select 1 from public.profiles where username = left(raw_username, 24) and id <> new.id) then
+    raw_username := left(raw_username, 17) || '_' || substr(replace(new.id::text, '-', ''), 1, 6);
   end if;
 
   safe_display := coalesce(nullif(trim(new.raw_user_meta_data->>'display_name'), ''), raw_username);
@@ -102,6 +115,8 @@ begin
   return new;
 end;
 $$;
+
+grant execute on function public.handle_new_user() to supabase_auth_admin;
 
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
