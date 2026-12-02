@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { PORTAL_STATE } from '../config/portal';
+import { usePortal } from '../hooks/usePortal';
 import { siteConfig } from '../config/site';
 import { loreChapters, loreEpigraph } from '../data/lore';
 import { encyclopediaCategories } from '../data/enciclopedia';
@@ -36,9 +36,9 @@ const chapterMoodStyles: Record<string, string> = {
 };
 
 export function HomePage() {
-  const isLocked = PORTAL_STATE === 'LOCKED';
+  const { portalUnlocked } = usePortal();
+  const isLocked = !portalUnlocked;
   const [truthAccepted, setTruthAccepted] = useState<boolean>(() => {
-    if (isLocked) return false;
     try {
       return sessionStorage.getItem(SESSION_TRUTH_KEY) === '1';
     } catch {
@@ -259,6 +259,22 @@ export function HomePage() {
               style={{ fontFamily: 'Cinzel, serif' }}
             >
               Ver as raças
+            </Link>
+
+            <Link
+              to="/comunidade"
+              className="px-6 py-3.5 bg-[#130e22]/90 border border-[#8b3df0]/60 text-[#b57bff] hover:text-white hover:bg-[#8b3df0]/20 font-bold tracking-wider text-sm uppercase rounded-md transition-all"
+              style={{ fontFamily: 'Cinzel, serif' }}
+            >
+              Comunidade
+            </Link>
+
+            <Link
+              to="/jornal"
+              className="px-6 py-3.5 bg-[#130e22]/90 border border-[#c8a45d]/50 text-[#c8a45d] hover:text-white hover:bg-[#c8a45d]/15 font-bold tracking-wider text-sm uppercase rounded-md transition-all"
+              style={{ fontFamily: 'Cinzel, serif' }}
+            >
+              O Jornal
             </Link>
 
             <Link

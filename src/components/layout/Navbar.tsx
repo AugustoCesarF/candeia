@@ -1,19 +1,28 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { menuItems } from '../../data/menu';
+import { User, LogOut, Shield, Smartphone } from 'lucide-react';
+import { lockedMenuItems, unlockedMenuItems } from '../../data/menu';
 import { siteConfig } from '../../config/site';
-import { PORTAL_UNLOCKED } from '../../config/portal';
+import { usePortal } from '../../hooks/usePortal';
+import { useAuth } from '../../hooks/useAuth';
+import { NotificationsBell } from '../notifications/NotificationsBell';
 
 export function Navbar() {
+  const { portalUnlocked, settings } = usePortal();
+  const { user, profile, isStaff, signOut } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [ipCopied, setIpCopied] = useState(false);
   const location = useLocation();
 
+  const items = portalUnlocked ? unlockedMenuItems : lockedMenuItems;
+  const serverIp = settings?.server_ip || siteConfig.serverIp;
+
   const copyServerIp = () => {
-    if (!siteConfig.serverIp) return;
-    navigator.clipboard.writeText(siteConfig.serverIp).then(() => {
+    if (!serverIp) return;
+    navigator.clipboard.writeText(serverIp).then(() => {
       setIpCopied(true);
       setTimeout(() => setIpCopied(false), 2500);
     });
@@ -26,7 +35,7 @@ export function Navbar() {
   }, []);
 
   useEffect(() => {
-    if (!PORTAL_UNLOCKED) return;
+    if (!portalUnlocked) return;
     const handler = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
@@ -35,9 +44,12 @@ export function Navbar() {
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, []);
+  }, [portalUnlocked]);
 
-  const closeMenu = () => setMenuOpen(false);
+  const closeAll = () => {
+    setMenuOpen(false);
+    setProfileMenuOpen(false);
+  };
 
   return (
     <>
@@ -51,7 +63,7 @@ export function Navbar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-20">
             {/* Logo */}
-            <Link to="/" onClick={closeMenu} className="flex items-center gap-3 group shrink-0">
+            <Link to="/" onClick={closeAll} className="flex items-center gap-3 group shrink-0">
               <span className="w-8 h-8 rounded-full bg-gradient-to-t from-[#e0602f] to-[#f2a54a] flex items-center justify-center shadow-md shadow-[#f2a54a]/30 group-hover:scale-105 transition-transform">
                 <span className="text-[#08060f] text-sm">🕯️</span>
               </span>
@@ -62,13 +74,13 @@ export function Navbar() {
 
             {/* Desktop Menu: LOCKED = somente Download | UNLOCKED = navegação completa */}
             <div className="hidden xl:flex items-center gap-0.5">
-              {menuItems.map((item) => {
+              {items.map((item) => {
                 const isActive = location.pathname === item.path || (item.path !== '/' && location.pathname.startsWith(item.path));
                 return (
                   <Link
                     key={item.path}
                     to={item.path}
-                    className={`relative px-2.5 py-2 text-[12px] font-medium whitespace-nowrap transition-all rounded-md ${
+                    className={`relative px-2 py-2 text-[11px] font-medium whitespace-nowrap transition-all rounded-md ${
                       isActive
                         ? 'text-[#f2a54a] bg-[#f2a54a]/10 shadow-sm shadow-[#f2a54a]/20'
                         : 'text-[#c2b8d6] hover:text-[#efe6d2] hover:bg-[#2b1f47]/30'
@@ -84,41 +96,111 @@ export function Navbar() {
               })}
 
               {/* Server IP & Search only shown in full UNLOCKED navbar */}
-              {PORTAL_UNLOCKED && siteConfig.serverIp && (
+              {portalUnlocked && serverIp && (
                 <button
                   onClick={copyServerIp}
-                  className={`ml-2 flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] rounded-md border transition-all shrink-0 ${
+                  className={`ml-1.5 flex items-center gap-1 px-2.5 py-1.5 text-[11px] rounded-md border transition-all shrink-0 ${
                     ipCopied
                       ? 'bg-[#85dc72]/15 border-[#85dc72]/60 text-[#85dc72]'
                       : 'bg-[#130e22] border-[#f2a54a]/40 text-[#f2a54a] hover:bg-[#f2a54a]/10 hover:border-[#f2a54a]'
                   }`}
-                  title={`Copiar IP: ${siteConfig.serverIp}`}
-                  aria-label={`Copiar IP do servidor: ${siteConfig.serverIp}`}
+                  title={`Copiar IP: ${serverIp}`}
                 >
                   <span className="font-mono font-semibold tracking-tight">
-                    {ipCopied ? 'Copiado!' : siteConfig.serverIp}
+                    {ipCopied ? 'Copiado!' : serverIp}
                   </span>
                 </button>
               )}
 
-              {PORTAL_UNLOCKED && (
+              {portalUnlocked && (
                 <button
                   onClick={() => document.dispatchEvent(new CustomEvent('toggle-search'))}
-                  className="ml-2 flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-[#c2b8d6]/80 hover:text-[#f2a54a] bg-[#130e22] border border-[#2b1f47] hover:border-[#8b3df0]/50 transition-all rounded-md shrink-0"
+                  className="ml-1.5 flex items-center gap-1 px-2 py-1.5 text-xs text-[#c2b8d6]/80 hover:text-[#f2a54a] bg-[#130e22] border border-[#2b1f47] hover:border-[#8b3df0]/50 transition-all rounded-md shrink-0"
                   aria-label="Buscar (Ctrl+K)"
                   title="Buscar (Ctrl+K)"
                 >
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                   </svg>
-                  <kbd className="text-[10px] px-1 py-0.5 bg-[#2b1f47]/50 rounded text-[#c2b8d6]/60">Ctrl+K</kbd>
                 </button>
+              )}
+
+              {/* Notifications & User Profile Icon (only visible when UNLOCKED or authenticated staff) */}
+              {(portalUnlocked || isStaff) && (
+                <div className="ml-1.5 flex items-center gap-1.5 shrink-0">
+                  {user && <NotificationsBell />}
+
+                  <div className="relative">
+                    <button
+                      onClick={() => setProfileMenuOpen((v) => !v)}
+                      className="p-2 rounded-md bg-[#130e22] border border-[#2b1f47] hover:border-[#c8a45d] text-[#c2b8d6] hover:text-[#f2a54a] transition-colors flex items-center gap-1.5"
+                      aria-label="Conta e Perfil"
+                      title="Conta e Perfil"
+                    >
+                      <User className="w-4 h-4" />
+                      {user && (
+                        <span className="text-[11px] font-mono max-w-[80px] truncate hidden 2xl:inline">
+                          {profile?.username || 'Perfil'}
+                        </span>
+                      )}
+                    </button>
+
+                    {profileMenuOpen && (
+                      <div className="absolute right-0 mt-2 w-56 bg-[#130e22] border border-[#2b1f47] rounded-xl shadow-2xl py-2 z-50 text-xs">
+                        {!user ? (
+                          <>
+                            <Link to="/entrar" onClick={closeAll} className="block px-4 py-2 text-[#efe6d2] hover:bg-[#1a132c]">
+                              Entrar
+                            </Link>
+                            {portalUnlocked && (
+                              <Link to="/cadastro" onClick={closeAll} className="block px-4 py-2 text-[#f2a54a] hover:bg-[#1a132c]">
+                                Criar conta
+                              </Link>
+                            )}
+                            <Link to="/recuperar-senha" onClick={closeAll} className="block px-4 py-2 text-[#c2b8d6] hover:bg-[#1a132c]">
+                              Recuperar senha
+                            </Link>
+                            <Link to="/instalar" onClick={closeAll} className="flex items-center gap-2 px-4 py-2 text-[#b57bff] hover:bg-[#1a132c] border-t border-[#2b1f47]/50 mt-1 pt-2">
+                              <Smartphone className="w-3.5 h-3.5" /> Instalar App (PWA)
+                            </Link>
+                          </>
+                        ) : (
+                          <>
+                            <div className="px-4 py-2 border-b border-[#2b1f47]/60">
+                              <p className="font-bold text-[#efe6d2] truncate">{profile?.display_name || user.email}</p>
+                              <p className="text-[10px] text-[#c2b8d6]/60 font-mono">@{profile?.username || 'viajante'}</p>
+                            </div>
+                            {portalUnlocked && (
+                              <Link to="/meu-perfil" onClick={closeAll} className="block px-4 py-2 text-[#efe6d2] hover:bg-[#1a132c]">
+                                Meu Perfil e Personagem
+                              </Link>
+                            )}
+                            <Link to="/instalar" onClick={closeAll} className="flex items-center gap-2 px-4 py-2 text-[#c2b8d6] hover:bg-[#1a132c]">
+                              <Smartphone className="w-3.5 h-3.5" /> Instalar no Celular
+                            </Link>
+                            {isStaff && (
+                              <Link to="/admin" onClick={closeAll} className="flex items-center gap-2 px-4 py-2 text-[#c8a45d] hover:bg-[#1a132c]">
+                                <Shield className="w-3.5 h-3.5" /> Painel Administrativo
+                              </Link>
+                            )}
+                            <button
+                              onClick={() => { closeAll(); signOut(); }}
+                              className="w-full text-left flex items-center gap-2 px-4 py-2 text-[#ff8fa0] hover:bg-[#1a132c] border-t border-[#2b1f47]/50 mt-1 pt-2"
+                            >
+                              <LogOut className="w-3.5 h-3.5" /> Sair
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
               )}
             </div>
 
             {/* Mobile / Tablet controls */}
             <div className="flex items-center gap-2 xl:hidden">
-              {!PORTAL_UNLOCKED && (
+              {!portalUnlocked && (
                 <Link
                   to="/download"
                   className="px-4 py-1.5 text-xs font-semibold uppercase tracking-wider rounded border border-[#c8a45d]/50 text-[#f2a54a] bg-[#130e22]"
@@ -128,8 +210,16 @@ export function Navbar() {
                 </Link>
               )}
 
-              {PORTAL_UNLOCKED && (
+              {portalUnlocked && (
                 <>
+                  {user && <NotificationsBell />}
+                  <Link
+                    to={user ? '/meu-perfil' : '/entrar'}
+                    className="p-2 text-[#c2b8d6] hover:text-[#f2a54a]"
+                    aria-label="Conta"
+                  >
+                    <User className="w-5 h-5" />
+                  </Link>
                   <button
                     onClick={() => document.dispatchEvent(new CustomEvent('toggle-search'))}
                     className="p-2 text-[#c2b8d6] hover:text-[#f2a54a]"
@@ -161,53 +251,52 @@ export function Navbar() {
 
       {/* Mobile / Tablet Menu Overlay (Unlocked Only) */}
       <AnimatePresence>
-        {PORTAL_UNLOCKED && menuOpen && (
+        {portalUnlocked && menuOpen && (
           <motion.div
             initial={{ opacity: 0, backdropFilter: 'blur(0px)' }}
             animate={{ opacity: 1, backdropFilter: 'blur(20px)' }}
             exit={{ opacity: 0, backdropFilter: 'blur(0px)' }}
-            className="fixed inset-0 z-40 xl:hidden bg-[#08060f]/98 flex flex-col items-center justify-center gap-4 px-6 py-24 overflow-y-auto"
+            className="fixed inset-0 z-40 xl:hidden bg-[#08060f]/98 flex flex-col items-center justify-center gap-3.5 px-6 py-24 overflow-y-auto"
           >
-            {menuItems.map((item, i) => (
+            {items.map((item, i) => (
               <motion.div
                 key={item.path}
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.04 }}
+                transition={{ delay: i * 0.03 }}
               >
                 <Link
                   to={item.path}
-                  className={`text-xl font-bold tracking-wider transition-colors ${
-                    location.pathname === item.path
-                      ? 'text-[#f2a54a]'
-                      : 'text-[#c2b8d6] hover:text-[#efe6d2]'
+                  className={`text-lg font-bold tracking-wider transition-colors ${
+                    location.pathname === item.path ? 'text-[#f2a54a]' : 'text-[#c2b8d6] hover:text-[#efe6d2]'
                   }`}
                   style={{ fontFamily: 'Cinzel, serif' }}
-                  onClick={closeMenu}
+                  onClick={closeAll}
                 >
                   {item.label}
                 </Link>
               </motion.div>
             ))}
 
-            {siteConfig.serverIp && (
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: menuItems.length * 0.04 }}
-                className="mt-2"
+            <Link to="/instalar" onClick={closeAll} className="mt-2 text-sm text-[#b57bff] hover:underline flex items-center gap-1.5">
+              <Smartphone className="w-4 h-4" /> Instalar App no Celular (PWA)
+            </Link>
+
+            {isStaff && (
+              <Link to="/admin" onClick={closeAll} className="text-sm text-[#c8a45d] hover:underline flex items-center gap-1.5">
+                <Shield className="w-4 h-4" /> Painel Administrativo
+              </Link>
+            )}
+
+            {serverIp && (
+              <button
+                onClick={copyServerIp}
+                className={`mt-2 flex items-center gap-2 px-5 py-2 rounded-lg border text-xs font-mono font-semibold ${
+                  ipCopied ? 'bg-[#85dc72]/15 border-[#85dc72] text-[#85dc72]' : 'bg-[#130e22] border-[#f2a54a]/50 text-[#f2a54a]'
+                }`}
               >
-                <button
-                  onClick={copyServerIp}
-                  className={`flex items-center gap-2 px-5 py-2.5 rounded-lg border text-sm font-mono font-semibold transition-all ${
-                    ipCopied
-                      ? 'bg-[#85dc72]/15 border-[#85dc72] text-[#85dc72]'
-                      : 'bg-[#130e22] border-[#f2a54a]/50 text-[#f2a54a]'
-                  }`}
-                >
-                  <span>{ipCopied ? '✓ IP Copiado!' : `IP: ${siteConfig.serverIp}`}</span>
-                </button>
-              </motion.div>
+                <span>{ipCopied ? '✓ IP Copiado!' : `IP: ${serverIp}`}</span>
+              </button>
             )}
           </motion.div>
         )}

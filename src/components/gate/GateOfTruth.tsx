@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { PORTAL_STATE } from '../../config/portal';
+import { usePortal } from '../../hooks/usePortal';
 import { siteConfig } from '../../config/site';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { TruthEye } from './TruthEye';
@@ -14,7 +14,8 @@ interface GateOfTruthProps {
 }
 
 export function GateOfTruth({ onUnlockWorldComplete }: GateOfTruthProps) {
-  const isLocked = PORTAL_STATE === 'LOCKED';
+  const { portalUnlocked } = usePortal();
+  const isLocked = !portalUnlocked;
   const reducedMotion = useReducedMotion();
 
   const [phase, setPhase] = useState<GatePhase>('opening');

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { races } from '../../data/racas';
 import { loreChapters } from '../../data/lore';
-import { PORTAL_UNLOCKED } from '../../config/portal';
+import { usePortal } from '../../hooks/usePortal';
 
 interface SearchResult {
   type: 'raça' | 'lore';
@@ -13,6 +13,7 @@ interface SearchResult {
 }
 
 export function SearchPanel() {
+  const { portalUnlocked } = usePortal();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -20,7 +21,7 @@ export function SearchPanel() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!PORTAL_UNLOCKED) return;
+    if (!portalUnlocked) return;
     const handler = () => {
       setOpen(prev => {
         const next = !prev;
@@ -34,7 +35,7 @@ export function SearchPanel() {
     };
     document.addEventListener('toggle-search', handler);
     return () => document.removeEventListener('toggle-search', handler);
-  }, []);
+  }, [portalUnlocked]);
 
   const results = useMemo<SearchResult[]>(() => {
     if (!query.trim()) return [];
@@ -71,7 +72,7 @@ export function SearchPanel() {
     }
   };
 
-  if (!PORTAL_UNLOCKED) return null;
+  if (!portalUnlocked) return null;
 
   return (
     <AnimatePresence>

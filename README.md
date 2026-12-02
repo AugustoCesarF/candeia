@@ -165,6 +165,41 @@ O projeto utiliza `HashRouter` (`/#/racas`), garantindo que qualquer subdiretór
 
 ---
 
+## 🔐 Backend Supabase, Contas, Painel Admin e PWA
+
+### 1. Variáveis de Ambiente (`.env.example`)
+- **Frontend (Vercel / `.env`):**
+  - `VITE_SUPABASE_URL=https://neifpbcwhvzgfbdyrrwt.supabase.co`
+  - `VITE_SUPABASE_ANON_KEY=<sua_chave_publica_anon_ou_publishable>`
+- **Server-side apenas (NUNCA expor no frontend):**
+  - `SUPABASE_URL=https://neifpbcwhvzgfbdyrrwt.supabase.co`
+  - `SUPABASE_SERVICE_ROLE_KEY=<sua_service_role_key>`
+  - `ADMIN_INITIAL_PASSWORD=<senha_forte_min_12_chars>`
+
+### 2. Migrations SQL e Edge Function (`supabase/`)
+Aplique as migrations em ordem no projeto Supabase (`neifpbcwhvzgfbdyrrwt`):
+1. `supabase/migrations/202612020001_initial_schema.sql` (21 tabelas: `profiles`, `user_roles`, `roles`, `permissions`, `role_permissions`, `characters`, `character_images`, `races`, `race_leaders`, `posts`, `comments`, `reactions`, `follows`, `notifications`, `news_categories`, `news`, `reports`, `moderation_actions`, `audit_logs`, `site_settings`, `portal_events` — com `portal_unlocked = false` por padrão e Realtime habilitado).
+2. `supabase/migrations/202612020002_rls_and_rpcs.sql` (RLS estrito em todas as tabelas, proteção do SUPERADMIN principal, trigger de novo cadastro forçando `MEMBER`, RPC `set_portal_state(unlock)` e buckets Storage com limites de MIME/tamanho).
+3. Implante `supabase/functions/admin-actions/index.ts` para ações administrativas privilegiadas (`send_password_reset`, `delete_user`).
+
+### 3. Criação Segura do SUPERADMIN Inicial (`candeia@admin.com`)
+Execute localmente ou em pipeline seguro (após aplicar as migrations):
+```bash
+node scripts/seed-superadmin.mjs
+```
+O script cria `candeia@admin.com` com a senha de `ADMIN_INITIAL_PASSWORD`, atribui `SUPERADMIN`, exige troca de senha no primeiro acesso e registra o evento em `audit_logs`.
+
+### 4. Acesso ao Painel e Controle do Portão
+- Painel Administrativo privado: `/#/admin` (acessível apenas a contas autorizadas, inclusive enquanto o portão estiver `LOCKED`).
+- Controle do Portão da Verdade: `/#/admin/portal` — botões **ABRIR PORTÃO** e **FECHAR PORTÃO** (protegidos por `manage_portal_state` no servidor via RPC + propagação em tempo real por Supabase Realtime).
+
+### 5. Aplicativo Mobile (PWA)
+- Manifesto: `public/manifest.webmanifest` (`CANDEIA` / `Candeia SMP`, `display: standalone`).
+- Service Worker: `public/sw.js` (cache apenas de assets estáticos e imagens públicas; nunca faz cache de auth, API ou rotas `/admin`).
+- Página de instalação e instruções Android/iOS: `/#/instalar`.
+
+---
+
 ## ⚖️ Licença e Créditos
 
 - Projeto sem fins lucrativos desenvolvido para a comunidade do Candeia RP.
