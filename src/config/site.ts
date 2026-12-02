@@ -30,11 +30,11 @@ export const siteConfig = {
   /** Caminho para o áudio ambiente (relativo à pasta public) */
   ambientAudio: "/audio/ambiente.mp3",
   /** URL de download do modpack completo para CurseForge / Prism Launcher */
-  modpackCurseUrl: "https://mega.nz/file/XmgRlJhD#vLGCSWIOb8D3nDXi7YZawMZI1yUGR8m7lXmqu_-uydE",
+  modpackCurseUrl: "https://mega.nz/file/enB11KRZ#wMr2iru9ZBQe7_83BpqoTkcSYGEgx5D1rrVZtH_dqQ4",
   /** URL de download apenas da pasta mods para instalação manual */
-  modpackModsUrl: "https://mega.nz/file/Cn5nHZCL#1OPJNxbGGjzctnHqL4Nc5-GqlVCYBpit64hTdpO4fes",
+  modpackModsUrl: "https://mega.nz/file/aioQzIga#XMr2MUAYAqReNDYSD8iaYZS-puMSnqUCooqM2Go3wOc",
   /** URL principal de download do modpack oficial */
-  modpackUrl: "https://mega.nz/file/XmgRlJhD#vLGCSWIOb8D3nDXi7YZawMZI1yUGR8m7lXmqu_-uydE",
+  modpackUrl: "https://mega.nz/file/enB11KRZ#wMr2iru9ZBQe7_83BpqoTkcSYGEgx5D1rrVZtH_dqQ4",
   /** Rótulo de versão exibido na página de download */
   modpackVersion: "Minecraft 1.21.1 · NeoForge 21.1.265",
   /** Feature flag: mural de mensagens (salvo em localStorage) */

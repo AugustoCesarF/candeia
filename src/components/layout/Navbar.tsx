@@ -7,7 +7,16 @@ import { siteConfig } from '../../config/site';
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [ipCopied, setIpCopied] = useState(false);
   const location = useLocation();
+
+  const copyServerIp = () => {
+    if (!siteConfig.serverIp) return;
+    navigator.clipboard.writeText(siteConfig.serverIp).then(() => {
+      setIpCopied(true);
+      setTimeout(() => setIpCopied(false), 2500);
+    });
+  };
 
   useEffect(() => {
     const handler = () => setScrolled(window.scrollY > 60);
@@ -71,6 +80,31 @@ export function Navbar() {
                   </Link>
                 );
               })}
+
+              {/* Server IP quick-copy button right next to Download */}
+              {siteConfig.serverIp && (
+                <button
+                  onClick={copyServerIp}
+                  className={`ml-2 flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md border transition-all ${
+                    ipCopied
+                      ? 'bg-[#85dc72]/15 border-[#85dc72]/60 text-[#85dc72]'
+                      : 'bg-[#130e22] border-[#f2a54a]/40 text-[#f2a54a] hover:bg-[#f2a54a]/10 hover:border-[#f2a54a]'
+                  }`}
+                  title={`Copiar IP: ${siteConfig.serverIp}`}
+                  aria-label={`Copiar IP do servidor: ${siteConfig.serverIp}`}
+                >
+                  <span className="font-mono font-semibold tracking-tight">
+                    {ipCopied ? 'IP Copiado!' : siteConfig.serverIp}
+                  </span>
+                  <svg className="w-3.5 h-3.5 shrink-0 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    {ipCopied ? (
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                    ) : (
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    )}
+                  </svg>
+                </button>
+              )}
 
               {/* Search button */}
               <button
@@ -162,6 +196,25 @@ export function Navbar() {
                 </Link>
               </motion.div>
             ))}
+
+            {siteConfig.serverIp && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: menuItems.length * 0.08 }}
+              >
+                <button
+                  onClick={copyServerIp}
+                  className={`flex items-center gap-2 px-5 py-2.5 rounded-lg border text-sm font-mono font-semibold transition-all ${
+                    ipCopied
+                      ? 'bg-[#85dc72]/15 border-[#85dc72] text-[#85dc72]'
+                      : 'bg-[#130e22] border-[#f2a54a]/50 text-[#f2a54a]'
+                  }`}
+                >
+                  <span>{ipCopied ? '✓ IP Copiado!' : `IP: ${siteConfig.serverIp}`}</span>
+                </button>
+              </motion.div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
