@@ -26,23 +26,29 @@ export function NotificationsBell() {
         if (active && data) setItems(data as NotificationRecord[]);
       });
 
-    const channel = client
-      .channel(`notif-${uid}`)
-      .on(
-        'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${uid}` },
-        (payload) => {
-          const next = payload.new as NotificationRecord;
-          setItems((prev) => [next, ...prev].slice(0, 20));
-        }
-      )
-      .subscribe();
+    const channelName = `notif-${uid}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const channel = client.channel(channelName);
+
+    try {
+      channel
+        .on(
+          'postgres_changes',
+          { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${uid}` },
+          (payload) => {
+            const next = payload.new as NotificationRecord;
+            if (active) setItems((prev) => [next, ...prev].slice(0, 20));
+          }
+        )
+        .subscribe();
+    } catch {
+      // Realtime opcional — nunca deve derrubar a UI
+    }
 
     return () => {
       active = false;
-      client.removeChannel(channel);
+      void client.removeChannel(channel);
     };
-  }, [user]);
+  }, [user?.id]);
 
   if (!user) return null;
 

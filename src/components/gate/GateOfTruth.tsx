@@ -4,12 +4,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { usePortal } from '../../hooks/usePortal';
 import { siteConfig } from '../../config/site';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { TruthEye } from './TruthEye';
 
-type GatePhase = 'opening' | 'revealed' | 'ask-truth' | 'chaos' | 'trailer';
+type GatePhase = 'opening' | 'revealed' | 'ask-truth' | 'dissolve' | 'trailer';
 
 interface GateOfTruthProps {
-  /** Chamado ao terminar o ciclo completo (caos -> trailer -> liberar mundo) */
+  /** Chamado ao terminar o ciclo completo (abertura -> Verdade -> trailer -> liberar mundo) */
   onUnlockWorldComplete?: () => void;
 }
 
@@ -25,7 +24,7 @@ export function GateOfTruth({ onUnlockWorldComplete }: GateOfTruthProps) {
   const audioCtxRef = useRef<AudioContext | null>(null);
   const droneGainRef = useRef<GainNode | null>(null);
 
-  // Synthesize eerie deep gate drone ONLY on explicit user gesture
+  // Som grave opcional ativado apenas mediante ação do visitante
   const toggleGateSound = useCallback(() => {
     if (soundEnabled) {
       if (droneGainRef.current && audioCtxRef.current) {
@@ -72,7 +71,6 @@ export function GateOfTruth({ onUnlockWorldComplete }: GateOfTruthProps) {
     }
   }, [soundEnabled]);
 
-  // Stop procedural audio on unmount
   useEffect(() => {
     return () => {
       if (audioCtxRef.current) {
@@ -81,18 +79,12 @@ export function GateOfTruth({ onUnlockWorldComplete }: GateOfTruthProps) {
     };
   }, []);
 
-  // UNLOCKED sequence: play gate opening MP4 -> transition cleanly to 'revealed'
+  // UNLOCKED: reproduz MP4 de abertura -> exibe imagem final do Portão Entreaberto com o Olho
   useEffect(() => {
     if (isLocked || phase !== 'opening') return;
 
     if (reducedMotion) {
-      const t = setTimeout(() => {
-        if (gateVideoRef.current && Number.isFinite(gateVideoRef.current.duration) && gateVideoRef.current.duration > 0) {
-          gateVideoRef.current.currentTime = gateVideoRef.current.duration;
-          gateVideoRef.current.pause();
-        }
-        setPhase('revealed');
-      }, 250);
+      const t = setTimeout(() => setPhase('revealed'), 250);
       return () => clearTimeout(t);
     }
 
@@ -100,11 +92,10 @@ export function GateOfTruth({ onUnlockWorldComplete }: GateOfTruthProps) {
     if (vid) {
       vid.currentTime = 0;
       vid.play().catch(() => {
-        // Caso o navegador restrinja autoplay, o fallback abaixo garante o avanço para 'revealed'
+        // Fallback abaixo garante transição caso autoplay seja bloqueado
       });
     }
 
-    // Segurança para nunca travar caso o navegador interrompa o vídeo
     const fallbackTimer = setTimeout(() => {
       setPhase('revealed');
     }, 11500);
@@ -112,9 +103,9 @@ export function GateOfTruth({ onUnlockWorldComplete }: GateOfTruthProps) {
     return () => clearTimeout(fallbackTimer);
   }, [isLocked, phase, reducedMotion]);
 
-  // Toggle void fullscreen mode during chaos & trailer
+  // Modo escuro imersivo durante dissolução e trailer
   useEffect(() => {
-    if (phase === 'chaos' || phase === 'trailer') {
+    if (phase === 'dissolve' || phase === 'trailer') {
       document.body.classList.add('candeia-void-active');
     } else {
       document.body.classList.remove('candeia-void-active');
@@ -126,24 +117,24 @@ export function GateOfTruth({ onUnlockWorldComplete }: GateOfTruthProps) {
 
   const handleReplayOpening = () => {
     setPhase('opening');
-    if (gateVideoRef.current) {
-      gateVideoRef.current.currentTime = 0;
-      gateVideoRef.current.play().catch(() => {});
-    }
   };
 
   const handleAcceptTruth = () => {
     if (droneGainRef.current && audioCtxRef.current) {
       try {
-        droneGainRef.current.gain.exponentialRampToValueAtTime(0.0001, audioCtxRef.current.currentTime + 1.2);
+        droneGainRef.current.gain.exponentialRampToValueAtTime(0.0001, audioCtxRef.current.currentTime + 1.0);
       } catch {}
     }
-    setPhase('chaos');
-    const duration = reducedMotion ? 900 : 2700;
+    setPhase('dissolve');
+    const duration = reducedMotion ? 400 : 1200;
     setTimeout(() => {
       setPhase('trailer');
     }, duration);
   };
+
+  const closedGateUrl = `${import.meta.env.BASE_URL}${siteConfig.gateClosedImage.replace(/^\//, '')}`;
+  const openEyeGateUrl = `${import.meta.env.BASE_URL}${siteConfig.gateOpenEyeImage.replace(/^\//, '')}`;
+  const openingVideoUrl = `${import.meta.env.BASE_URL}${siteConfig.gateOpeningVideo.replace(/^\//, '')}`;
 
   // ============================================================
   // RENDERIZAÇÃO: ESTADO LOCKED (PORTÃO SELADO)
@@ -177,7 +168,7 @@ export function GateOfTruth({ onUnlockWorldComplete }: GateOfTruthProps) {
 
           <div className="relative w-full max-w-2xl aspect-[16/10] sm:aspect-[16/9] rounded-lg overflow-hidden border border-[#2d2833] shadow-[0_0_80px_rgba(0,0,0,0.95)] mb-8 bg-black">
             <img
-              src={`${import.meta.env.BASE_URL}${siteConfig.gateClosedImage.replace(/^\//, '')}`}
+              src={closedGateUrl}
               alt="O Portão da Verdade selado"
               className="w-full h-full object-cover object-center opacity-85 contrast-110 brightness-90"
             />
@@ -228,16 +219,12 @@ export function GateOfTruth({ onUnlockWorldComplete }: GateOfTruthProps) {
   }
 
   // ============================================================
-  // RENDERIZAÇÃO: ESTADO UNLOCKED (ABERTURA MP4, SABER TUDO, CAOS E TRAILER)
+  // RENDERIZAÇÃO: ESTADO UNLOCKED (ABERTURA MP4 -> IMAGEM DO OLHO NO PORTÃO -> TRAILER)
   // ============================================================
   return (
-    <section
-      className={`relative min-h-screen w-full bg-black text-[#e9dfd6] flex flex-col items-center justify-center overflow-hidden px-4 py-20 ${
-        phase === 'chaos' ? 'chaos-consuming' : ''
-      }`}
-    >
-      {/* Sound Control (Never Auto-Played) */}
-      {phase !== 'trailer' && phase !== 'chaos' && (
+    <section className="relative min-h-screen w-full bg-black text-[#e9dfd6] flex flex-col items-center justify-center overflow-hidden px-4 py-20">
+      {/* Som grave opcional */}
+      {phase !== 'trailer' && phase !== 'dissolve' && (
         <button
           onClick={toggleGateSound}
           className="fixed bottom-5 right-5 z-50 px-3.5 py-2 rounded-full bg-black/80 border border-[#2d2833] hover:border-[#c8a45d]/60 text-xs text-[#b9a9a0] hover:text-[#e9dfd6] transition-all flex items-center gap-2"
@@ -249,68 +236,60 @@ export function GateOfTruth({ onUnlockWorldComplete }: GateOfTruthProps) {
         </button>
       )}
 
-      {/* Chaos Fracture Overlay during 'chaos' */}
-      {phase === 'chaos' && !reducedMotion && (
-        <div className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center bg-[radial-gradient(circle,rgba(153,27,27,0.32),rgba(0,0,0,0.95))]">
-          <svg className="w-full h-full opacity-80" viewBox="0 0 100 100" preserveAspectRatio="none">
-            <path d="M50 50 L10 0 M50 50 L85 5 M50 50 L98 62 M50 50 L12 92 M50 50 L48 98" stroke="#dc2626" strokeWidth="0.35" />
-            <path d="M50 50 L0 35 M50 50 L72 95" stroke="#8b3df0" strokeWidth="0.25" />
-          </svg>
-        </div>
-      )}
-
       <AnimatePresence mode="wait">
-        {/* PHASE 1 & 2: GATE OPENING VIDEO (MP4) & REVEALED */}
+        {/* FASE 1 & 2: VÍDEO MP4 DE ABERTURA -> IMAGEM DO PORTÃO ENTREABERTO COM O OLHO */}
         {(phase === 'opening' || phase === 'revealed') && (
           <motion.div
             key="gate-open-stage"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.55 }}
             className="relative z-10 max-w-5xl w-full flex flex-col items-center text-center pt-8"
           >
-            {/* Atmospheric Gate Opening MP4 */}
             <div className="relative w-full max-w-4xl aspect-video rounded-xl overflow-hidden border border-[#2d2833] bg-black shadow-[0_0_90px_rgba(0,0,0,1)] mb-8">
-              <video
-                ref={gateVideoRef}
-                src={`${import.meta.env.BASE_URL}${siteConfig.gateOpeningVideo.replace(/^\//, '')}`}
-                poster={`${import.meta.env.BASE_URL}${siteConfig.gateClosedImage.replace(/^\//, '')}`}
-                autoPlay
-                muted
-                playsInline
-                preload="auto"
-                onEnded={() => setPhase('revealed')}
-                onError={() => setPhase('revealed')}
-                className="w-full h-full object-cover bg-black"
-              />
-
-              {/* Subtle Vignette */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/35 pointer-events-none" />
-
-              {phase === 'opening' && (
-                <button
-                  onClick={() => {
-                    if (gateVideoRef.current && Number.isFinite(gateVideoRef.current.duration) && gateVideoRef.current.duration > 0) {
-                      gateVideoRef.current.currentTime = gateVideoRef.current.duration;
-                      gateVideoRef.current.pause();
-                    }
-                    setPhase('revealed');
-                  }}
-                  className="absolute bottom-3 right-3 z-20 px-3 py-1.5 rounded bg-black/70 border border-[#2d2833] hover:border-[#c8a45d]/60 text-[11px] uppercase tracking-widest text-[#b9a9a0] hover:text-[#e9dfd6] transition-all"
-                  style={{ fontFamily: 'Cinzel, serif' }}
-                >
-                  Pular abertura
-                </button>
+              {phase === 'opening' ? (
+                <>
+                  <video
+                    ref={gateVideoRef}
+                    src={openingVideoUrl}
+                    poster={closedGateUrl}
+                    autoPlay
+                    muted
+                    playsInline
+                    preload="auto"
+                    onEnded={() => setPhase('revealed')}
+                    onError={() => setPhase('revealed')}
+                    className="w-full h-full object-cover bg-black"
+                  />
+                  <button
+                    onClick={() => setPhase('revealed')}
+                    className="absolute bottom-3 right-3 z-20 px-3 py-1.5 rounded bg-black/70 border border-[#2d2833] hover:border-[#c8a45d]/60 text-[11px] uppercase tracking-widest text-[#b9a9a0] hover:text-[#e9dfd6] transition-all"
+                    style={{ fontFamily: 'Cinzel, serif' }}
+                  >
+                    Pular abertura
+                  </button>
+                </>
+              ) : (
+                <motion.img
+                  key="gate-open-eye-still"
+                  src={openEyeGateUrl}
+                  alt="O Portão da Verdade entreaberto revelando o Olho"
+                  initial={{ opacity: 0, scale: 1.02 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.9, ease: 'easeOut' }}
+                  className="w-full h-full object-cover object-center bg-black"
+                />
               )}
+
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/35 pointer-events-none" />
             </div>
 
-            {/* Revealed Message & SABER TUDO CTA */}
             {phase === 'revealed' && (
               <motion.div
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.9 }}
+                transition={{ duration: 0.8 }}
                 className="flex flex-col items-center"
               >
                 <p
@@ -349,7 +328,7 @@ export function GateOfTruth({ onUnlockWorldComplete }: GateOfTruthProps) {
           </motion.div>
         )}
 
-        {/* PHASE 3: ASK TRUTH */}
+        {/* FASE 3: CHAMADO DA VERDADE COM A IMAGEM DO OLHO NO PORTÃO */}
         {phase === 'ask-truth' && (
           <motion.div
             key="ask-truth-stage"
@@ -357,9 +336,17 @@ export function GateOfTruth({ onUnlockWorldComplete }: GateOfTruthProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.7 }}
-            className="relative z-10 max-w-3xl w-full flex flex-col items-center text-center py-10"
+            className="relative z-10 max-w-4xl w-full flex flex-col items-center text-center py-8"
           >
-            <TruthEye intense className="mb-10" />
+            <div className="relative w-full max-w-2xl aspect-video rounded-xl overflow-hidden border border-[#991b1b]/50 bg-black shadow-[0_0_80px_rgba(153,27,27,0.22)] mb-8">
+              <img
+                src={openEyeGateUrl}
+                alt="O Olho observando através do Portão"
+                className="w-full h-full object-cover object-center scale-110 brightness-95 contrast-110"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-black/60 pointer-events-none" />
+              <div className="absolute inset-0 shadow-[inset_0_0_70px_rgba(0,0,0,0.95)] pointer-events-none" />
+            </div>
 
             <h2
               className="text-2xl sm:text-4xl font-bold text-[#e9dfd6] leading-snug mb-8"
@@ -386,13 +373,27 @@ export function GateOfTruth({ onUnlockWorldComplete }: GateOfTruthProps) {
           </motion.div>
         )}
 
-        {/* PHASE 5: TRAILER EMERGES FROM VOID */}
+        {/* FASE 4: DISSOLUÇÃO CINEMATOGRÁFICA PARA O TRAILER */}
+        {phase === 'dissolve' && (
+          <motion.div
+            key="dissolve-stage"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.6 }}
+            className="fixed inset-0 z-50 bg-black flex items-center justify-center pointer-events-none"
+          >
+            <div className="w-64 h-64 rounded-full bg-[radial-gradient(circle,rgba(140,29,43,0.18),transparent_70%)] blur-2xl" />
+          </motion.div>
+        )}
+
+        {/* FASE 5: TRAILER OFICIAL EMERGES */}
         {phase === 'trailer' && (
           <motion.div
             key="trailer-stage"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 1.4 }}
+            transition={{ duration: 1.1 }}
             className="relative z-20 max-w-5xl w-full flex flex-col items-center text-center"
           >
             <span
@@ -416,7 +417,6 @@ export function GateOfTruth({ onUnlockWorldComplete }: GateOfTruthProps) {
               "Uma nova realidade. Histórias esquecidas. Um mundo esperando para ser descoberto."
             </p>
 
-            {/* Responsive 16:9 Trailer Video */}
             <div className="w-full max-w-4xl aspect-video rounded-xl overflow-hidden border border-[#c8a45d]/40 bg-black shadow-[0_0_70px_rgba(0,0,0,0.95)] mb-8">
               <video
                 src={`${import.meta.env.BASE_URL}${siteConfig.trailerVideoUrl.replace(/^\//, '')}`}

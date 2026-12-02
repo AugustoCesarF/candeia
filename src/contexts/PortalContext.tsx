@@ -53,24 +53,30 @@ export function PortalProvider({ children }: { children: ReactNode }) {
       });
 
     // Sincronização em tempo real via Supabase Realtime para TODOS os visitantes conectados
-    const channel = client
-      .channel('portal-state-sync')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'site_settings', filter: 'id=eq.1' },
-        (payload) => {
-          const nextRow = payload.new as Partial<SiteSettingsRecord> | undefined;
-          if (nextRow && typeof nextRow.portal_unlocked === 'boolean') {
-            setPortalUnlocked(nextRow.portal_unlocked);
-            setSettings((prev) => (prev ? { ...prev, ...nextRow } : (nextRow as SiteSettingsRecord)));
+    const channelName = `portal-state-sync-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const channel = client.channel(channelName);
+
+    try {
+      channel
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'site_settings', filter: 'id=eq.1' },
+          (payload) => {
+            const nextRow = payload.new as Partial<SiteSettingsRecord> | undefined;
+            if (nextRow && typeof nextRow.portal_unlocked === 'boolean') {
+              setPortalUnlocked(nextRow.portal_unlocked);
+              setSettings((prev) => (prev ? { ...prev, ...nextRow } : (nextRow as SiteSettingsRecord)));
+            }
           }
-        }
-      )
-      .subscribe();
+        )
+        .subscribe();
+    } catch {
+      // Realtime opcional — fallback via carregamento inicial permanece funcional
+    }
 
     return () => {
       active = false;
-      client.removeChannel(channel);
+      void client.removeChannel(channel);
     };
   }, []);
 

@@ -32,6 +32,7 @@ export const siteConfig = {
   /** Arquivos visuais do Portão da Verdade (relativos à pasta public) */
   gateClosedImage: "/gate/portao-fechado.jpg",
   gateOpeningVideo: "/gate/abertura-portao.mp4",
+  gateOpenEyeImage: "/gate/portao-olho-aberto.jpg",
   /** Vídeo e poster do Trailer Oficial (aprox. 33s, proporção 16:9) */
   trailerVideoUrl: "/video/candeia-trailer.mp4",
   trailerPosterUrl: "/brand/candeia-key-art.png",
