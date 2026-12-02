@@ -4,13 +4,17 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
   base: './',
-  // Permite que o Vite leia também as variáveis públicas injetadas pela integração oficial Supabase + Vercel
+  // Permite que o Vite leia também apenas as variáveis públicas da integração Supabase + Vercel
   envPrefix: [
     'VITE_',
     'NEXT_PUBLIC_SUPABASE_URL',
     'NEXT_PUBLIC_SUPABASE_ANON_KEY',
     'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
     'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY',
+    'SUPABASE_URL',
+    'SUPABASE_ANON_KEY',
+    'SUPABASE_PUBLISHABLE_KEY',
+    'SUPABASE_PUBLISHABLE_DEFAULT_KEY',
   ],
   plugins: [
     react(),

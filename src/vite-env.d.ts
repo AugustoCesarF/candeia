@@ -8,6 +8,10 @@ interface ImportMetaEnv {
   readonly NEXT_PUBLIC_SUPABASE_ANON_KEY?: string;
   readonly NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?: string;
   readonly NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY?: string;
+  readonly SUPABASE_URL?: string;
+  readonly SUPABASE_ANON_KEY?: string;
+  readonly SUPABASE_PUBLISHABLE_KEY?: string;
+  readonly SUPABASE_PUBLISHABLE_DEFAULT_KEY?: string;
 }
 
 interface ImportMeta {
