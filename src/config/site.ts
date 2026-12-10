@@ -39,11 +39,11 @@ export const siteConfig = {
   trailerTitle: "CANDEIA SMP — Trailer Oficial",
   trailerDurationLabel: "0:33",
   /** URL de download do modpack completo para CurseForge / Prism Launcher */
-  modpackCurseUrl: "https://mega.nz/file/nrQ32JgZ#k7t22NhoEXvW9I7kFHXTcCgUNFARIAgFehLrI1_Nk6w",
+  modpackCurseUrl: "https://mega.nz/file/DuhFEb5b#QJF6Do4DkznMgPNfxE3uQrAvrMqp9LEq28g4YZ3x6WY",
   /** URL de download apenas da pasta mods para instalação manual */
-  modpackModsUrl: "https://mega.nz/file/DuhFEb5b#QJF6Do4DkznMgPNfxE3uQrAvrMqp9LEq28g4YZ3x6WY",
+  modpackModsUrl: "https://mega.nz/file/nrQ32JgZ#k7t22NhoEXvW9I7kFHXTcCgUNFARIAgFehLrI1_Nk6w",
   /** URL principal de download do modpack oficial */
-  modpackUrl: "https://mega.nz/file/nrQ32JgZ#k7t22NhoEXvW9I7kFHXTcCgUNFARIAgFehLrI1_Nk6w",
+  modpackUrl: "https://mega.nz/file/DuhFEb5b#QJF6Do4DkznMgPNfxE3uQrAvrMqp9LEq28g4YZ3x6WY",
   /** Rótulo de versão exibido na página de download */
   modpackVersion: "Minecraft 1.21.1 · NeoForge 21.1.265",
   /** Feature flag: mural de mensagens (salvo em localStorage) */
